@@ -31,6 +31,7 @@ deploy. It does not replace a look in a browser at phone and desktop widths.
 
 - `assets/leanmark-phone-light.png` and `assets/leanmark-phone-dark.png` are
   `store/screenshots/light.png` and `dark.png` (the Play listing
-  screenshots) scaled to 540x960 and reduced to 256 colors.
+  screenshots) scaled to 540x960 and reduced to 256 colors by
+  `docs/images/screenshot-source/make-site-images.py`.
 - `assets/social-preview.png` is `store/feature-graphic.png` (1024x500).
 - `assets/leanmark-icon.png` is `store/icon-512.png` scaled to 192x192.

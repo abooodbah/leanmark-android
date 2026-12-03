@@ -7,8 +7,9 @@ documents with the same reader page.
 The interface is in English or Simplified Chinese. It follows the phone's
 language, or the Language choice in the settings sheet.
 
-Work in progress. Not yet on Google Play. The changes in each version are
-in [CHANGELOG.md](CHANGELOG.md).
+Work in progress. On Google Play it is in a closed test and not yet public.
+The current version is 0.3.0. The changes in each version are in
+[CHANGELOG.md](CHANGELOG.md).
 
 ## Try it (closed test)
 
@@ -41,7 +42,8 @@ the APK's own signature, made with the same release key as before.
 
 ## Building
 
-You need JDK 17 and the Android SDK (platform 36). Then:
+You need JDK 17 and the Android SDK (platform 36) with NDK 28.2.13676358,
+the version `app/build.gradle.kts` names for the native Markdown core. Then:
 
 ```sh
 ./gradlew lint testDebugUnitTest assembleRelease bundleRelease
@@ -54,7 +56,8 @@ Instrumented tests need a running emulator or a connected device:
 ```
 
 CI runs all of these on every pull request, with the instrumented tests on
-API 26 and API 34 emulators.
+API 26 and API 34 phone emulators. The wide-screen tests also run on an API
+34 tablet emulator.
 
 ## Privacy
 
@@ -111,4 +114,6 @@ so build the one for Play yourself as above.
 `store/` holds what Play Console asks for: the short and full
 descriptions, the data safety and content rating answers, the closed-test
 plan (`store/closed-test.md`), and light and dark screenshots taken on an
-emulator by the `screenshots` CI job (`scripts/screenshots.sh`).
+emulator by the `screenshots` CI job (`scripts/screenshots.sh`). That job
+runs on pull requests from branches whose names start with `store`, and
+`scripts/fetch-screenshots.sh` copies its images into `store/screenshots/`.
