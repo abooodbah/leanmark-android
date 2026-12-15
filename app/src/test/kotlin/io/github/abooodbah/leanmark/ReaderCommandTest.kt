@@ -106,6 +106,20 @@ class ReaderCommandTest {
     }
 
     @Test
+    fun codeCopiesKeepTheirTextExactly() {
+        // requestId|text from a code block's button (desktop 0.12.0). The
+        // text is the rest of the message, bars and line breaks included.
+        assertEquals(ReaderCommand.CopyText(7, "a | b\n\tc|"), ReaderCommand.parse("copy-text|7|a | b\n\tc|"))
+        assertEquals(ReaderCommand.CopyText(0, ""), ReaderCommand.parse("copy-text|0|"))
+        assertEquals(ReaderCommand.CopyText(4294967295L, "x"), ReaderCommand.parse("copy-text|4294967295|x"))
+        assertNull(ReaderCommand.parse("copy-text|7"))
+        assertNull(ReaderCommand.parse("copy-text||x"))
+        assertNull(ReaderCommand.parse("copy-text|x|y"))
+        assertNull(ReaderCommand.parse("copy-text|-1|x"))
+        assertNull(ReaderCommand.parse("copy-text|4294967296|x"))
+    }
+
+    @Test
     fun unknownMessagesAreIgnored() {
         assertNull(ReaderCommand.parse(""))
         assertNull(ReaderCommand.parse("smoke-ok"))

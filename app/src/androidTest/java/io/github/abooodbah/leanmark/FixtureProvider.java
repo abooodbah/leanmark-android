@@ -37,6 +37,13 @@ public final class FixtureProvider extends ContentProvider {
     /** About 32 KiB of math.md, so the page scrolls: about 150 copies, 450 formulas. */
     public static final long MATH_LONG_BYTES = 32L * 1024;
 
+    /**
+     * About 768 KiB of code in one block: more than Android's clipboard takes
+     * in one clip (the 1 MB binder buffer holds about 500,000 characters),
+     * and less than the page's own limit of 2,000,000 characters.
+     */
+    public static final long CODE_BLOCK_BYTES = 768L * 1024;
+
     /** Well past the 32 MiB limit, so a reader that stops at the limit visibly stops early. */
     public static final long HUGE_BYTES = 40L * 1024 * 1024;
 
@@ -163,6 +170,17 @@ public final class FixtureProvider extends ContentProvider {
             case "math-huge.md":
                 repeat(asset("fixtures/math.md"), HUGE_BYTES, out);
                 break;
+            case "code-long-block.md": {
+                // The first block of the desktop's code fixture, its lines
+                // repeated inside one untagged fence.
+                String code = new String(asset("fixtures/code.md"), StandardCharsets.UTF_8);
+                int start = code.indexOf("```js\n") + "```js\n".length();
+                byte[] body = code.substring(start, code.indexOf("```", start)).getBytes(StandardCharsets.UTF_8);
+                out.write("```\n".getBytes(StandardCharsets.UTF_8));
+                for (long written = 0; written < CODE_BLOCK_BYTES; written += body.length) out.write(body);
+                out.write("```\n".getBytes(StandardCharsets.UTF_8));
+                break;
+            }
             case "notes.txt":
                 out.write(asset("fixtures/simple.md"));
                 break;
