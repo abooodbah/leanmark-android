@@ -31,6 +31,9 @@ struct FileRenderResult {
 
 // Validates UTF-8, removes an optional BOM, and renders GFM-compatible HTML.
 // Raw HTML is deliberately disabled because Markdown files can be untrusted.
+// A YAML front matter block at the top of the file (between two "---" lines)
+// is not given to the parser: flat "key: value" lines show as a one-row table,
+// as GitHub shows them, and anything else as an escaped YAML code block.
 RenderResult RenderMarkdownUtf8(std::string_view markdown);
 
 // Portable file adapter used by non-Windows hosts. Windows keeps its explicit
@@ -47,6 +50,15 @@ bool ReadDocumentFile(
 
 bool IsSupportedMarkdownPath(const std::filesystem::path& path);
 
+// The files the reader loads only when a document needs them, relative to the
+// assets folder: KaTeX for math and highlight.js for code colours. The Linux
+// and macOS hosts serve assets from an allowlist and add these; a test checks
+// the list against the files the build stages.
+const std::vector<std::string_view>& LazyAssetPaths();
+
+// The content type for a path in LazyAssetPaths(), otherwise nullptr.
+const char* LazyAssetContentType(std::string_view relativePath);
+
 struct MarkdownHeading {
     unsigned level = 0;
     // Byte offset of the source line that holds the heading, or npos when the
@@ -57,7 +69,8 @@ struct MarkdownHeading {
 // Headings in document order, found with the same parser and flags the renderer
 // uses, so entry i is always the i-th <h1>..<h6> in RenderMarkdownUtf8() output.
 // A separate line scanner would disagree with it on fences, containers, and
-// setext underlines.
+// setext underlines. Front matter is skipped the same way, and lineStart still
+// counts from the start of the input.
 std::vector<MarkdownHeading> FindHeadings(std::string_view markdown);
 
 struct SectionResult {
@@ -140,7 +153,7 @@ TextWidth NextTextWidth(TextWidth width);
 // Interface language. English is the fallback for every string; System
 // follows the platform's interface language. The names are what the Windows
 // host saves and what the reader page uses.
-enum class LanguageSetting { System, English, ChineseSimplified };
+enum class LanguageSetting { System, English, ChineseSimplified, Japanese };
 
 // Reads a saved or page-requested language name, ignoring ASCII case.
 // Anything else, including a missing value from 0.7.1 or a name from a later
@@ -148,9 +161,9 @@ enum class LanguageSetting { System, English, ChineseSimplified };
 LanguageSetting ParseLanguageSetting(std::string_view name);
 const char* LanguageSettingName(LanguageSetting setting);
 
-// "zh-CN" for a Simplified Chinese interface language tag (zh-CN, zh-SG,
-// zh-Hans-*, a bare zh, or a POSIX locale such as zh_CN.UTF-8), otherwise
-// "en". Traditional Chinese (zh-TW, zh-HK, zh-MO, zh-Hant-*) gives "en" until
+// "ja" for a Japanese interface language tag (ja, ja-JP, or a POSIX locale
+// such as ja_JP.UTF-8), "zh-CN" for a Simplified Chinese one (zh-CN, zh-SG,
+// zh-Hans-*, a bare zh, or zh_CN.UTF-8), otherwise "en". Traditional Chinese (zh-TW, zh-HK, zh-MO, zh-Hant-*) gives "en" until
 // it has its own table. reader.js applies the same rule.
 const char* SystemInterfaceLanguage(std::string_view tag);
 

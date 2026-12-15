@@ -11,18 +11,32 @@ object ReaderAssets {
     const val PAGE_URL = "$ORIGIN/reader.html"
     const val ASSET_ROOT = "reader"
 
+    // KaTeX's fonts (desktop 0.9.0), woff2 only, as its stylesheet names them.
+    private val katexFonts = listOf(
+        "AMS-Regular", "Caligraphic-Bold", "Caligraphic-Regular", "Fraktur-Bold",
+        "Fraktur-Regular", "Main-Bold", "Main-BoldItalic", "Main-Italic", "Main-Regular",
+        "Math-BoldItalic", "Math-Italic", "SansSerif-Bold", "SansSerif-Italic",
+        "SansSerif-Regular", "Script-Regular", "Size1-Regular", "Size2-Regular",
+        "Size3-Regular", "Size4-Regular", "Typewriter-Regular",
+    )
+
     private val files = mapOf(
         "/reader.html" to "text/html",
         "/reader.css" to "text/css",
         "/reader.js" to "text/javascript",
         "/android-host.js" to "text/javascript",
         "/vendor/mermaid.min.js" to "text/javascript",
+        // Loaded by the page only for a document with math, or with fenced
+        // code that names a language (the core's LazyAssetPaths).
+        "/vendor/katex/katex.min.js" to "text/javascript",
+        "/vendor/katex/katex.min.css" to "text/css",
+        "/vendor/highlight/highlight.min.js" to "text/javascript",
         "/fonts/ibm-plex-sans-latin-400-normal.woff2" to "font/woff2",
         "/fonts/ibm-plex-sans-latin-500-normal.woff2" to "font/woff2",
         "/fonts/ibm-plex-sans-latin-600-normal.woff2" to "font/woff2",
         "/fonts/ibm-plex-serif-latin-600-normal.woff2" to "font/woff2",
         "/fonts/ibm-plex-mono-latin-400-normal.woff2" to "font/woff2",
-    )
+    ) + katexFonts.associate { "/vendor/katex/fonts/KaTeX_$it.woff2" to "font/woff2" }
 
     val paths: Set<String> get() = files.keys
 

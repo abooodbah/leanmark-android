@@ -1,11 +1,15 @@
 #include "core/MarkdownCore.h"
+#include "core/UpdateCheck.h"
 
 #include <chrono>
+#include <cstdint>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <limits>
+#include <optional>
 #include <string>
+#include <vector>
 
 namespace {
 
@@ -66,6 +70,59 @@ void TestRenderer() {
     Expect(
         bom.ok && bom.html.find("<h1>BOM</h1>") != std::string::npos,
         "an optional UTF-8 BOM should be accepted");
+
+    const auto math = leanmark::core::RenderMarkdownUtf8(
+        "Inline $x^2$ here.\n\n$$\\frac{a}{b}$$\n\n"
+        "From $5 to $10.\n\nA `$y$` code span.\n");
+    Expect(
+        math.html.find("<x-equation>x^2</x-equation>") != std::string::npos,
+        "$...$ should become an inline equation");
+    Expect(
+        math.html.find("<x-equation type=\"display\">\\frac{a}{b}</x-equation>") !=
+            std::string::npos,
+        "$$...$$ should become a display equation");
+    Expect(
+        math.html.find("From $5 to $10.") != std::string::npos,
+        "prices with a space after the opening $ should stay text");
+    Expect(
+        math.html.find("<code>$y$</code>") != std::string::npos,
+        "a $ inside a code span should stay code");
+    std::size_t equations = 0;
+    for (auto at = math.html.find("<x-equation"); at != std::string::npos;
+         at = math.html.find("<x-equation", at + 1)) {
+        ++equations;
+    }
+    Expect(equations == 2, "only the two marked formulas should become equations");
+
+    Expect(
+        leanmark::core::LazyAssetPaths().size() == 23,
+        "the lazy assets are KaTeX's script, stylesheet and 20 woff2 fonts, "
+        "and highlight.js");
+    Expect(
+        leanmark::core::LazyAssetContentType(
+            "vendor/highlight/highlight.min.js") != nullptr &&
+            std::string(leanmark::core::LazyAssetContentType(
+                "vendor/highlight/highlight.min.js")) ==
+                "application/javascript" &&
+            leanmark::core::LazyAssetContentType(
+                "vendor/highlight/highlight.js") == nullptr,
+        "only the listed highlight.js file should be served");
+    Expect(
+        std::string(leanmark::core::LazyAssetContentType(
+            "vendor/katex/katex.min.js")) == "application/javascript" &&
+            std::string(leanmark::core::LazyAssetContentType(
+                "vendor/katex/katex.min.css")) == "text/css" &&
+            std::string(leanmark::core::LazyAssetContentType(
+                "vendor/katex/fonts/KaTeX_Main-Regular.woff2")) == "font/woff2",
+        "KaTeX files should be served with their content types");
+    Expect(
+        leanmark::core::LazyAssetContentType("vendor/katex/../reader.js") ==
+                nullptr &&
+            leanmark::core::LazyAssetContentType("vendor/katex/katex.js") ==
+                nullptr &&
+            leanmark::core::LazyAssetContentType(
+                "vendor/katex/fonts/KaTeX_Main-Regular.ttf") == nullptr,
+        "only the listed KaTeX files should be served");
 
     const std::string malformed("\xF0\x28\x8C\x28", 4);
     const auto invalid = leanmark::core::RenderMarkdownUtf8(malformed);
@@ -213,6 +270,123 @@ void TestSections() {
             CountRenderedHeadings(rendered.html) ==
                 leanmark::core::FindHeadings(mixed).size(),
         "heading i in the source must be heading i in the rendered page");
+}
+
+bool Contains(const std::string& text, const std::string& part) {
+    return text.find(part) != std::string::npos;
+}
+
+// A leading YAML block shows as a table of its keys and values, as GitHub
+// shows it, and never as a rule plus a setext heading. md4c alone renders
+// "---\ntitle: x\n---" as <hr> then <h2>, which also shifted every section
+// index by one.
+void TestFrontMatter() {
+    namespace core = leanmark::core;
+    const std::string flat =
+        "---\ntitle: Release plan\nauthor: \"Sam <sam@example.com>\"\n"
+        "tags: [docs, plan]\nsummary: 'It''s short' # a comment\n---\n"
+        "# Plan\n\nBody.\n\n## Steps\n\nOne.\n";
+    const auto table = core::RenderMarkdownUtf8(flat);
+    Expect(table.ok, "a document with front matter should render");
+    Expect(
+        table.html.rfind(
+            "<table class=\"front-matter\"><thead><tr><th>title</th>"
+            "<th>author</th><th>tags</th><th>summary</th></tr></thead>"
+            "<tbody><tr><td>Release plan</td>"
+            "<td>Sam &lt;sam@example.com&gt;</td><td>[docs, plan]</td>"
+            "<td>It's short</td></tr></tbody></table>\n",
+            0) == 0,
+        "flat front matter should open the page as an escaped table of keys "
+        "and values, with quotes and comments removed");
+    Expect(!Contains(table.html, "<hr"),
+           "front matter should not render as a horizontal rule");
+    Expect(CountRenderedHeadings(table.html) == 2 &&
+               Contains(table.html, "<h1>Plan</h1>"),
+           "front matter should not become a heading");
+
+    const auto headings = core::FindHeadings(flat);
+    Expect(headings.size() == 2 && headings[0].level == 1 &&
+               headings[0].lineStart == flat.find("# Plan"),
+           "heading offsets should point into the whole file, past the "
+           "front matter");
+    Expect(Section(flat, 0) == "# Plan\n\nBody.\n\n## Steps\n\nOne.",
+           "section copy should find the first heading after front matter");
+    Expect(Section(flat, 1) == "## Steps\n\nOne.",
+           "section copy should find a later heading after front matter");
+    Expect(core::ExtractSection(flat, 0).headingCount == 2,
+           "the heading count should match the rendered page");
+    Expect(Section(flat, -1) == flat.substr(0, flat.size() - 1),
+           "whole-document copy should keep the front matter");
+
+    const std::string nested =
+        "---\r\ntitle: x\r\nauthors:\r\n  - Sam\r\n  - <Lee>\r\n---\r\n"
+        "Text\r\n";
+    const auto code = core::RenderMarkdownUtf8(nested);
+    Expect(code.html.rfind(
+               "<pre class=\"front-matter\"><code class=\"language-yaml\">"
+               "title: x\nauthors:\n  - Sam\n  - &lt;Lee&gt;\n</code></pre>\n"
+               "<p>Text</p>\n",
+               0) == 0,
+           "nested front matter should show as an escaped YAML code block");
+
+    const auto bom = core::RenderMarkdownUtf8("\xEF\xBB\xBF---\nk: v\n---\n");
+    Expect(bom.html == "<table class=\"front-matter\"><thead><tr><th>k</th>"
+                       "</tr></thead><tbody><tr><td>v</td></tr></tbody></table>\n",
+           "front matter after a byte order mark should still be found");
+
+    const auto empty = core::RenderMarkdownUtf8("---\n---\nText\n");
+    Expect(empty.html == "<p>Text</p>\n", "empty front matter shows nothing");
+
+    const auto unclosed = core::RenderMarkdownUtf8("---\ntitle: x\n\nText\n");
+    Expect(unclosed.html.rfind("<hr>\n<p>title: x</p>", 0) == 0,
+           "a block that is never closed is ordinary Markdown");
+    const auto later = core::RenderMarkdownUtf8("Intro\n\n---\nk: v\n---\n");
+    Expect(!Contains(later.html, "front-matter"),
+           "only a block on the first line is front matter");
+    const auto spaced = core::RenderMarkdownUtf8(" ---\nk: v\n---\n");
+    Expect(!Contains(spaced.html, "front-matter"),
+           "the opening line must be exactly three dashes");
+    const auto trailing = core::RenderMarkdownUtf8("---  \nk: v\n---\t\nText\n");
+    Expect(Contains(trailing.html, "front-matter") &&
+               Contains(trailing.html, "<p>Text</p>"),
+           "spaces after the dashes are allowed");
+    const auto block = core::RenderMarkdownUtf8("---\nnote: |\n  line\n---\n");
+    Expect(Contains(block.html, "language-yaml"),
+           "a block scalar shows as YAML code");
+    const auto mapping = core::RenderMarkdownUtf8("---\nfirst\n---\n");
+    Expect(Contains(mapping.html, "language-yaml"),
+           "a line that is not key: value shows as YAML code");
+    const auto comment = core::RenderMarkdownUtf8(
+        "---\n# about\nurl: https://example.com/a#b # home\n---\n");
+    Expect(Contains(comment.html, "<td>https://example.com/a#b</td>"),
+           "a comment line and a trailing comment are left out, a # inside a "
+           "value is kept");
+    for (const char* yaml : {"---\nempty:\n---\n", "---\n- a: b\n---\n",
+                             "---\n\"a b\": c\n---\n", "---\nk: &x v\n---\n",
+                             "---\nk: \"open\n---\n"}) {
+        Expect(Contains(core::RenderMarkdownUtf8(yaml).html, "language-yaml"),
+               "an empty value, a list, a quoted key, an anchor, or an unclosed "
+               "quote shows as YAML code");
+    }
+}
+
+// md4c has no footnotes. The page draws them (reader.js); the parser only has
+// to leave "[^label]: text" lines alone. Without the md4c change a one-word
+// or URL footnote became a link reference definition: the definition
+// vanished and every [^label] turned into a link.
+void TestFootnoteDefinitionsStayText() {
+    const auto rendered = leanmark::core::RenderMarkdownUtf8(
+        "Ref[^1] and[^2].\n\n[^1]: Source\n\n[^2]: https://example.com\n");
+    Expect(Contains(rendered.html, "<p>Ref[^1] and[^2].</p>"),
+           "footnote references should stay as text for the page");
+    Expect(Contains(rendered.html, "<p>[^1]: Source</p>"),
+           "a one-word footnote should stay in the page");
+    Expect(Contains(rendered.html, "<p>[^2]: <a href=\"https://example.com\">"),
+           "a URL footnote should stay in the page");
+    const auto links = leanmark::core::RenderMarkdownUtf8(
+        "[docs][ref]\n\n[ref]: https://example.com\n");
+    Expect(Contains(links.html, "<a href=\"https://example.com\">docs</a>"),
+           "ordinary link reference definitions still work");
 }
 
 void TestJsonEscaping() {
@@ -512,10 +686,12 @@ void TestInterfaceLanguages() {
 
     Expect(ParseLanguageSetting("system") == LanguageSetting::System &&
                ParseLanguageSetting("en") == LanguageSetting::English &&
-               ParseLanguageSetting("zh-CN") == LanguageSetting::ChineseSimplified,
+               ParseLanguageSetting("zh-CN") == LanguageSetting::ChineseSimplified &&
+               ParseLanguageSetting("ja") == LanguageSetting::Japanese,
            "each saved language name should parse to its setting");
     Expect(ParseLanguageSetting("ZH-cn") == LanguageSetting::ChineseSimplified &&
-               ParseLanguageSetting("EN") == LanguageSetting::English,
+               ParseLanguageSetting("EN") == LanguageSetting::English &&
+               ParseLanguageSetting("JA") == LanguageSetting::Japanese,
            "language names should parse without regard to ASCII case");
     // Settings from 0.7.1 have no language; a later version may save one this
     // version does not have. Both follow the system.
@@ -526,7 +702,7 @@ void TestInterfaceLanguages() {
            "an unknown or missing language should follow the system");
     for (const LanguageSetting setting :
          {LanguageSetting::System, LanguageSetting::English,
-          LanguageSetting::ChineseSimplified}) {
+          LanguageSetting::ChineseSimplified, LanguageSetting::Japanese}) {
         Expect(ParseLanguageSetting(LanguageSettingName(setting)) == setting,
                "a saved language name should read back as the same setting");
     }
@@ -541,7 +717,12 @@ void TestInterfaceLanguages() {
                "a Simplified Chinese system language should pick Chinese");
     }
     for (const char* tag :
-         {"en-US", "en", "", "de-DE", "ja-JP", "zh-TW", "zh-HK", "zh-MO",
+         {"ja", "ja-JP", "JA-jp", "ja_JP.UTF-8", "ja_JP", "ja_JP.eucJP"}) {
+        Expect(std::string(SystemInterfaceLanguage(tag)) == "ja",
+               "a Japanese system language should pick Japanese");
+    }
+    for (const char* tag :
+         {"en-US", "en", "", "de-DE", "jax", "jv-ID", "zh-TW", "zh-HK", "zh-MO",
           "zh-Hant", "zh-Hant-TW", "zh_TW.UTF-8", "zhx", "C", "POSIX"}) {
         Expect(std::string(SystemInterfaceLanguage(tag)) == "en",
                "any other system language should pick English");
@@ -550,15 +731,336 @@ void TestInterfaceLanguages() {
     Expect(std::string(ResolveInterfaceLanguage(LanguageSetting::System, "zh-CN")) == "zh-CN" &&
                std::string(ResolveInterfaceLanguage(LanguageSetting::System, "en-US")) == "en",
            "the System setting should follow the system language");
+    Expect(std::string(ResolveInterfaceLanguage(LanguageSetting::System, "ja-JP")) == "ja" &&
+               std::string(ResolveInterfaceLanguage(LanguageSetting::Japanese, "en-US")) == "ja" &&
+               std::string(ResolveInterfaceLanguage(LanguageSetting::English, "ja-JP")) == "en",
+           "Japanese should follow the system or a choice like the other languages");
     Expect(std::string(ResolveInterfaceLanguage(LanguageSetting::English, "zh-CN")) == "en" &&
                std::string(ResolveInterfaceLanguage(
                    LanguageSetting::ChineseSimplified, "en-US")) == "zh-CN",
            "a chosen language should override the system language");
 }
 
+// The optional update check (src/core/UpdateCheck.h, docs/update-check.md).
+// The same cases as LeanDoc's host logic tests, with LeanMark's names, plus
+// the Windows version resource, the late answer after the user turned the
+// check off, and where a test hook keeps the check's values.
+void TestUpdateCheck() {
+    namespace up = leanmark::update;
+    const auto version = [](const char* text) { return up::ParseVersion(text); };
+    const auto same = [](const std::optional<up::Version>& value, unsigned major,
+                         unsigned minor, unsigned patch) {
+        return value && value->major == major && value->minor == minor &&
+               value->patch == patch;
+    };
+    Expect(same(version("0.9.0"), 0, 9, 0), "a plain version parses");
+    Expect(same(version("v0.10.2"), 0, 10, 2), "a tag with a v parses");
+    Expect(same(version("12345.0.99999"), 12345, 0, 99999), "five digits per part");
+    for (const char* bad : {"", "v", "0.9", "0.9.0.1", "0.9.0-beta.1", "0.09.0", "123456.0.0",
+                            " 0.9.0", "0.9.0 ", "0..9", "0.9.x", "vv0.9.0", "+0.9.0",
+                            "0.9.0\n"}) {
+        Expect(!version(bad), "not a version: a pre-release, a leading zero, or junk");
+    }
+    const up::Version current{0, 9, 0};
+    Expect(up::IsNewer({0, 10, 0}, current), "0.10.0 is newer than 0.9.0 (numbers, not text)");
+    Expect(up::IsNewer({1, 0, 0}, {0, 99, 99}), "a major version wins");
+    Expect(up::IsNewer({0, 9, 1}, current), "a patch is newer");
+    Expect(!up::IsNewer({0, 9, 0}, current), "the same version is not newer");
+    Expect(!up::IsNewer({0, 8, 12}, current), "an older version is not newer");
+    Expect(up::ReleaseUrl({0, 10, 2}) ==
+               "https://github.com/abooodbah/leanmark/releases/tag/v0.10.2",
+           "the release page is built from the numbers");
+    Expect(std::string(up::kUrl) ==
+                   std::string("https://") + up::kHost + up::kPath &&
+               std::string(up::kUrl) ==
+                   "https://api.github.com/repos/abooodbah/leanmark/releases/latest" &&
+               std::string(up::kUserAgent) == "LeanMark-update-check",
+           "the one request goes to LeanMark's latest release with a fixed User-Agent");
+
+    const auto release = [](const std::string& tag, const char* draft, const char* prerelease) {
+        return "{\"url\":\"https://evil.invalid/\",\"html_url\":\"https://evil.invalid/x\","
+               "\"id\":123456789,\"tag_name\":\"" + tag + "\",\"draft\":" + draft +
+               ",\"prerelease\":" + prerelease +
+               ",\"author\":{\"login\":\"a\",\"id\":1.5e3},"
+               "\"assets\":[{\"name\":\"a.zip\",\"size\":3,\"uploader\":{\"id\":-2}}],"
+               "\"body\":\"Notes \\u00e9\\ud83d\\ude00\"}";
+    };
+    Expect(same(up::NewerRelease(release("v0.10.0", "false", "false"), current), 0, 10, 0),
+           "a newer release is found");
+    Expect(!up::NewerRelease(release("v0.9.0", "false", "false"), current),
+           "the same release is not");
+    Expect(!up::NewerRelease(release("v0.8.0", "false", "false"), current),
+           "an older release is not");
+    Expect(!up::NewerRelease(release("v0.10.0", "true", "false"), current), "a draft is ignored");
+    Expect(!up::NewerRelease(release("v0.10.0", "false", "true"), current),
+           "a pre-release is ignored");
+    Expect(!up::NewerRelease(release("v0.10.0-rc.1", "false", "false"), current),
+           "a pre-release tag is ignored");
+    Expect(!up::NewerRelease(release("https://evil.invalid/v9.0.0", "false", "false"), current),
+           "a tag that is not a version is ignored");
+    Expect(!up::NewerRelease("{\"tag_name\":\"v2.3.0\"}", current),
+           "an answer without draft and prerelease is ignored");
+    for (const char* bad : {"", "null", "[]", "{", "<html>rate limited</html>",
+                            "{\"message\":\"API rate limit exceeded\"}",
+                            "{\"tag_name\":1,\"draft\":false,\"prerelease\":false}",
+                            "{\"tag_name\":\"v0.10.0\",\"draft\":false,\"prerelease\":false",
+                            "{\"tag_name\":\"v0.10.0\",\"draft\":false,\"prerelease\":false} x",
+                            "{\"tag_name\":\"v0.10.0\",\"draft\":\"false\",\"prerelease\":false}",
+                            "{\"tag_name\":\"v0.10.0\",\"draft\":false,\"prerelease\":false,\"n\":01}",
+                            "{\"tag_name\":\"v0.10.0\",\"draft\":false,\"prerelease\":false,\"s\":\"\\x\"}"}) {
+        Expect(!up::NewerRelease(bad, current), "bad JSON or an error answer shows nothing");
+    }
+    std::string deep = "{\"tag_name\":\"v0.10.0\",\"draft\":false,\"prerelease\":false,\"x\":";
+    deep += std::string(40, '[') + std::string(40, ']') + "}";
+    Expect(!up::NewerRelease(deep, current), "nesting deeper than 16 levels is refused");
+    Expect(!up::NewerRelease(std::string(up::kMaximumResponseBytes + 1, ' '), current),
+           "an answer over the size limit is not read");
+    std::string padded = release("v0.10.0", "false", "false");
+    Expect(same(up::NewerRelease(padded, current), 0, 10, 0),
+           "a newer release within the size limit is found");
+    padded += std::string(up::kMaximumResponseBytes + 1 - padded.size(), ' ');
+    Expect(!up::NewerRelease(padded, current),
+           "a newer release in an answer over the size limit is dropped");
+
+    // The notice: only while the check is on, for a found version that is
+    // not dismissed. A check turned off in flight keeps nothing, so nothing
+    // is found then.
+    Expect(up::ShowsNotice(true, up::Version{0, 10, 0}, ""),
+           "a found version shows while the check is on");
+    Expect(!up::ShowsNotice(false, up::Version{0, 10, 0}, ""),
+           "nothing shows once the check is off");
+    Expect(!up::ShowsNotice(true, std::nullopt, ""), "nothing found, nothing shown");
+    Expect(!up::ShowsNotice(true, up::Version{0, 10, 0}, "0.10.0"),
+           "a dismissed version is not shown");
+    Expect(up::ShowsNotice(true, up::Version{0, 10, 1}, "0.10.0"),
+           "a later version than the dismissed one shows");
+    // An answer is kept only while the check is on and was not turned off
+    // since its request started, even if it was turned on again meanwhile.
+    Expect(up::KeepsAnswer(true, 3, 3), "an answer to the current check is kept");
+    Expect(!up::KeepsAnswer(false, 3, 3), "an answer after the check was turned off is dropped");
+    Expect(!up::KeepsAnswer(true, 3, 4),
+           "an answer after the check was turned off and on again is dropped");
+
+    // At most one request a day, with the clock injected.
+    const std::int64_t day = up::kIntervalSeconds;
+    const std::int64_t start = 1764547200;  // 2025-12-01 00:00 UTC
+    Expect(up::CheckIsDue(start, 0), "never checked: due");
+    Expect(!up::CheckIsDue(start + 1, start), "a second later: not due");
+    Expect(!up::CheckIsDue(start + day - 1, start), "a second short of a day: not due");
+    Expect(up::CheckIsDue(start + day, start), "a day later: due");
+    Expect(!up::CheckIsDue(start - 60, start), "a clock set back a minute: not due");
+    Expect(up::CheckIsDue(start - day, start), "a clock set back a day: due again");
+    int requests = 0;
+    std::int64_t last = 0;
+    for (std::int64_t now = start; now < start + 3 * day; now += 3600) {
+        if (up::CheckIsDue(now, last)) {
+            ++requests;
+            last = now;
+        }
+    }
+    Expect(requests == 3, "hourly launches over three days make three requests");
+
+    // The Windows version line comes from LeanMark.exe's own VERSIONINFO.
+    std::vector<unsigned char> resource(40 + 13 * 4 + 8, 0);
+    const auto put = [&resource](std::size_t offset, std::uint32_t value) {
+        for (int shift = 0; shift < 32; shift += 8) {
+            resource[offset++] = static_cast<unsigned char>(value >> shift);
+        }
+    };
+    put(0, 0x00340000u | static_cast<std::uint32_t>(resource.size()));  // wLength, wValueLength
+    put(40, 0xFEEF04BDu);
+    put(48, (1u << 16) | 2u);   // file version 1.2.3.4, which is not used
+    put(52, (3u << 16) | 4u);
+    put(56, (0u << 16) | 10u);  // product version 0.10.7.0
+    put(60, (7u << 16) | 0u);
+    Expect(same(up::VersionFromResource(resource.data(), resource.size()), 0, 10, 7),
+           "the version line reads the product version of the version resource");
+    Expect(!up::VersionFromResource(resource.data(), 60),
+           "a version resource cut short gives no version");
+    resource[40] = 0;
+    Expect(!up::VersionFromResource(resource.data(), resource.size()),
+           "a resource without the fixed-info signature gives no version");
+    Expect(!up::VersionFromResource(nullptr, 0), "no resource gives no version");
+
+    // Where the Windows copy came from.
+    using up::InstallSource;
+    up::WindowsInstall install;
+    install.executable = "C:\\Users\\Ana\\AppData\\Local\\Programs\\LeanMark\\LeanMark.exe";
+    Expect(up::ClassifyWindowsInstall(install) == InstallSource::Unknown,
+           "install.ps1 is not a package manager");
+    install.packaged = true;
+    Expect(up::ClassifyWindowsInstall(install) == InstallSource::Store,
+           "a package identity is the Store");
+    Expect(!up::CheckAvailable(InstallSource::Store), "the Store install has no update check");
+    Expect(up::CheckAvailable(InstallSource::Unknown) && up::CheckAvailable(InstallSource::Winget) &&
+               up::CheckAvailable(InstallSource::Scoop) &&
+               up::CheckAvailable(InstallSource::Chocolatey),
+           "every other install has one");
+    Expect(up::IsPackagedResult(0) && up::IsPackagedResult(122),
+           "a package full name means packaged");
+    Expect(!up::IsPackagedResult(15700) && !up::IsPackagedResult(87),
+           "APPMODEL_ERROR_NO_PACKAGE, or an error, means unpackaged");
+    install.packaged = false;
+    install.localAppData = "C:\\Users\\Ana\\AppData\\Local";
+    install.programFiles = "C:\\Program Files";
+    install.executable = "C:\\Users\\Ana\\AppData\\Local\\Microsoft\\WinGet\\Packages\\"
+                         "abooodbah.LeanMark_Microsoft.Winget.Source_8wekyb3d8bbwe\\"
+                         "LeanMark-v0.9.0-windows-x64\\LeanMark.exe";
+    Expect(up::ClassifyWindowsInstall(install) == InstallSource::Winget, "winget's package folder");
+    install.executable = "C:\\Program Files\\WinGet\\Packages\\"
+                         "abooodbah.LeanMark_Microsoft.Winget.Source_8wekyb3d8bbwe\\LeanMark.exe";
+    Expect(up::ClassifyWindowsInstall(install) == InstallSource::Winget,
+           "winget's machine-wide package folder");
+    install.executable = "D:\\Copies\\WinGet\\Packages\\"
+                         "abooodbah.LeanMark_Microsoft.Winget.Source_8wekyb3d8bbwe\\LeanMark.exe";
+    Expect(up::ClassifyWindowsInstall(install) == InstallSource::Unknown,
+           "winget's folder name copied elsewhere is not winget");
+    install.executable = "C:\\Users\\Ana\\Desktop\\Microsoft\\WinGet\\Packages\\"
+                         "abooodbah.LeanMark_Microsoft.Winget.Source_8wekyb3d8bbwe\\LeanMark.exe";
+    Expect(up::ClassifyWindowsInstall(install) == InstallSource::Unknown,
+           "winget's folder only counts under LOCALAPPDATA or ProgramFiles");
+    install.localAppData.clear();
+    install.programFiles.clear();
+    install.executable = "C:\\Program Files\\WinGet\\Packages\\"
+                         "abooodbah.LeanMark_Microsoft.Winget.Source_8wekyb3d8bbwe\\LeanMark.exe";
+    Expect(up::ClassifyWindowsInstall(install) == InstallSource::Unknown,
+           "without the folders from the environment, winget is not certain");
+    install.executable = "C:\\Users\\Ana\\AppData\\Local\\Microsoft\\WinGet\\Packages\\"
+                         "abooodbah.LeanDoc_Microsoft.Winget.Source_8wekyb3d8bbwe\\LeanMark.exe";
+    Expect(up::ClassifyWindowsInstall(install) == InstallSource::Unknown,
+           "another package's winget folder is not LeanMark's");
+    Expect(std::string(up::UpgradeCommand(InstallSource::Winget)) ==
+               "winget upgrade abooodbah.LeanMark",
+           "winget's command");
+    install.executable = "C:/ProgramData/chocolatey/lib/leanmark/tools/LeanMark/LeanMark.exe";
+    install.chocolateyRoot = "C:\\ProgramData\\chocolatey";
+    Expect(up::ClassifyWindowsInstall(install) == InstallSource::Unknown,
+           "Chocolatey's folder without its package file is not certain");
+    install.chocolateyPackageFile = true;
+    Expect(up::ClassifyWindowsInstall(install) == InstallSource::Chocolatey,
+           "Chocolatey's lib folder");
+    Expect(std::string(up::UpgradeCommand(InstallSource::Chocolatey)) ==
+               "choco upgrade leanmark -y",
+           "Chocolatey's command");
+    install = {};
+    install.executable = "C:\\Users\\Ana\\scoop\\apps\\leanmark\\current\\LeanMark.exe";
+    install.scoopRoot = "C:\\Users\\Ana\\scoop\\";
+    Expect(up::ClassifyWindowsInstall(install) == InstallSource::Unknown,
+           "Scoop's folder without its manifest is not certain");
+    install.scoopManifestFile = true;
+    Expect(up::ClassifyWindowsInstall(install) == InstallSource::Scoop, "Scoop's apps folder");
+    install.executable = "D:\\Tools\\scoop\\apps\\leanmark\\0.9.0\\LeanMark.exe";
+    Expect(up::ClassifyWindowsInstall(install) == InstallSource::Unknown,
+           "another Scoop root is not ours");
+    install.scoopGlobalRoot = "D:\\Tools\\scoop";
+    Expect(up::ClassifyWindowsInstall(install) == InstallSource::ScoopGlobal,
+           "Scoop's global root");
+    Expect(std::string(up::UpgradeCommand(InstallSource::ScoopGlobal)) ==
+               "scoop update leanmark --global",
+           "a global Scoop install updates with --global");
+    install.executable = "D:\\Tools\\scoop\\apps\\leandoc\\0.9.0\\LeanMark.exe";
+    Expect(up::ClassifyWindowsInstall(install) == InstallSource::Unknown,
+           "another app's Scoop folder is not LeanMark's");
+    Expect(std::string(up::UpgradeCommand(InstallSource::Scoop)) == "scoop update leanmark",
+           "Scoop's command");
+    Expect(std::string(up::UpgradeCommand(InstallSource::Unknown)).empty() &&
+               std::string(up::UpgradeCommand(InstallSource::Store)).empty(),
+           "no command when unsure");
+    Expect(up::UpdateMessageJson({0, 10, 0}, InstallSource::Unknown) ==
+               "{\"type\":\"update\",\"version\":\"0.10.0\"}",
+           "the update message without a command");
+    Expect(up::UpdateMessageJson({0, 10, 0}, InstallSource::Scoop) ==
+               "{\"type\":\"update\",\"version\":\"0.10.0\",\"command\":\"scoop update leanmark\"}",
+           "the update message with a command");
+
+    // Test hooks: only a local address, a clock in whole seconds, and a
+    // store of the test's own.
+    const auto endpoint = up::ParseTestUrlFlag("--update-check-url=http://127.0.0.1:8123/latest");
+    Expect(endpoint && endpoint->port == 8123 && endpoint->path == "/latest",
+           "a local test address");
+    for (const char* bad :
+         {"--update-check-url=https://api.github.com/x", "--update-check-url=http://127.0.0.1/x",
+          "--update-check-url=http://127.0.0.1:0/x", "--update-check-url=http://127.0.0.1:70000/x",
+          "--update-check-url=http://127.0.0.1:80", "--update-check-url=http://localhost:80/x",
+          "--update-check-url=http://127.0.0.1:80/a b",
+          "--update-check-url=http://127.0.0.10:80/x"}) {
+        Expect(!up::ParseTestUrlFlag(bad), "a test address other than 127.0.0.1 is refused");
+    }
+    Expect(up::ParseTestNowFlag("--update-check-now=1764547200") ==
+               std::optional<std::int64_t>(1764547200),
+           "an injected clock");
+    Expect(!up::ParseTestNowFlag("--update-check-now=") &&
+               !up::ParseTestNowFlag("--update-check-now=-1") &&
+               !up::ParseTestNowFlag("--update-check-now=1e9"),
+           "a clock that is not whole seconds is refused");
+
+    // Test mode: a smoke test or any test hook. The update values never come
+    // from or go to the user's settings then, and a check runs only against a
+    // test address, never in a smoke test.
+    using up::UpdateValues;
+    const auto rules = [](bool smoke, bool hook, bool address, bool store) {
+        return up::RulesForLaunch(smoke, hook, address, store);
+    };
+    Expect(rules(false, false, false, false).mayCheck &&
+               rules(false, false, false, false).values == UpdateValues::UserSettings,
+           "a normal launch may check and uses the user's settings");
+    Expect(!rules(true, false, false, false).mayCheck, "a smoke test never checks");
+    Expect(!rules(true, true, true, true).mayCheck,
+           "a smoke test never checks, even with a test address");
+    Expect(rules(true, false, false, false).values == UpdateValues::Memory,
+           "a smoke test never uses the user's settings");
+    Expect(!rules(false, true, false, false).mayCheck,
+           "a test hook (DevTools port, test script) without a test address does not check");
+    Expect(rules(false, true, false, false).values == UpdateValues::Memory,
+           "a test hook keeps the update values in memory");
+    Expect(!rules(false, true, false, true).mayCheck &&
+               rules(false, true, false, true).values == UpdateValues::TestStore,
+           "a test store alone does not check, and holds the values");
+    Expect(rules(false, true, true, false).mayCheck &&
+               rules(false, true, true, false).values == UpdateValues::Memory,
+           "a test address checks, with the values in memory");
+    Expect(rules(false, true, true, true).mayCheck &&
+               rules(false, true, true, true).values == UpdateValues::TestStore,
+           "a test address with a test store");
+    Expect(rules(false, false, true, false).values != UpdateValues::UserSettings &&
+               rules(false, false, false, true).values != UpdateValues::UserSettings,
+           "the update check's own hooks are test mode too");
+
+    // --update-check-store: a name on Windows and macOS, an absolute path on
+    // Linux.
+    using up::TestStoreKind;
+    Expect(up::ParseTestStoreFlag("--update-check-store=s02.run_1-A", TestStoreKind::Name) ==
+               std::optional<std::string>("s02.run_1-A"),
+           "a test store name");
+    Expect(up::ParseTestStoreFlag("--update-check-store=" + std::string(64, 'a'),
+                                  TestStoreKind::Name)
+                   .has_value() &&
+               !up::ParseTestStoreFlag("--update-check-store=" + std::string(65, 'a'),
+                                       TestStoreKind::Name),
+           "a test store name has 1 to 64 characters");
+    for (const char* bad : {"--update-check-store=", "--update-check-store=a\\b",
+                            "--update-check-store=a/b", "--update-check-store=a b",
+                            "--update-check-store=..", "--update-check-store=\xc3\xa9"}) {
+        Expect(!up::ParseTestStoreFlag(bad, TestStoreKind::Name),
+               "a test store name with other characters is refused");
+    }
+    Expect(!up::ParseTestStoreFlag("--update-check-store=io.github.abooodbah.LeanMark",
+                                   TestStoreKind::Name, "io.github.abooodbah.leanmark"),
+           "the app's own defaults are never a test store");
+    Expect(up::ParseTestStoreFlag("--update-check-store=/tmp/x/store.ini", TestStoreKind::Path) ==
+               std::optional<std::string>("/tmp/x/store.ini"),
+           "a test store path");
+    Expect(!up::ParseTestStoreFlag("--update-check-store=store.ini", TestStoreKind::Path) &&
+               !up::ParseTestStoreFlag("--update-check-store=", TestStoreKind::Path),
+           "a test store path must be absolute");
+}
+
 int main() {
+    TestUpdateCheck();
     TestRenderer();
     TestSections();
+    TestFrontMatter();
+    TestFootnoteDefinitionsStayText();
     TestJsonEscaping();
     TestWordAtATimeScans();
     TestZoomLevels();
