@@ -130,15 +130,135 @@ Updated with every merge. The next session starts here.
   simple.md drawn less the empty app 172 and 432 to 156 and 412 ms; total
   PSS after large.md 389,605 and 397,726 to 393,418 and 399,873 KB.
 
+- v0.3.0 is tagged at d94d393 and released (2026-11-18) with its APK,
+  bundle, debug APK, empty app, phone test files and a `.sha256` for each,
+  from the "Release files" run 44405366285. The Play bundle run was
+  44404747771.
+- After 0.3.0: the Play description (PR #39) and the README, site and
+  screenshots (PR #40).
+
 ## In progress
 
-- The v0.3.0 tag, the release and its files. This session cannot create
-  tags, so they are made from the maintainer's computer: see "Releasing
-  0.3.0" below.
+- 0.4.0, step 1: this plan (below).
+
+## Plan for 0.4.0
+
+Desktop LeanMark released 0.9.0, 0.10.0, 0.11.0 and 0.12.0 after Android
+0.3.0 (2026-11-18). Android 0.3.0 has the reader files and the core from
+desktop tag v0.8.0 (0b13685), as `third_party/reader-assets.sha256` says;
+reader.js, reader.css, the core and CoreTests.cpp match that tag byte for
+byte. Sources: the desktop `CHANGELOG.md`, `docs/releases/v0.9.0.md` to
+`v0.12.0.md`, and the commits from v0.8.0 to v0.12.0 (00a78ec). Desktop
+main has one later commit (#77, a video on the README and site); it is not
+in a release, so it is not ported.
+
+### Desktop changes since 0.3.0
+
+| Desktop change | Desktop version | On Android |
+| --- | --- | --- |
+| Math: TeX between `$...$` and `$$...$$` typeset offline with KaTeX 0.19.1, loaded only for a document with math (#47) | 0.9.0 | Port, with the reader files (step 2). KaTeX's script, stylesheet and 20 woff2 fonts ship in the APK and are served from the reader's own origin, like Mermaid. Nothing is fetched. |
+| Japanese interface, and 日本語 in the Language choice (#48) | 0.9.0 | Port (step 4). See below. |
+| Japanese file dialog and start-up error boxes | 0.9.0 | Skip. Windows only. Android's file picker is the system's and follows the phone's language. |
+| A README section in 日本語 | 0.9.0 | Skip, as the Chinese section in 0.3.0: it would need new Japanese text about the Android app, and only desktop wording is used. |
+| Settings name the running version, "LeanMark X.Y.Z" (#53) | 0.10.0 | Port (step 5). |
+| Optional update check, once a day against GitHub (#53) | 0.10.0 | Skip. The app has no network permission and Google Play updates it. The app never offers the check, so the page keeps its Updates group hidden. |
+| Linux keeps settings groups it does not write | 0.10.0 | Skip. Linux only. |
+| Files dragged onto an open window open (#61) | 0.11.0 | Skip. A phone opens files with "Open with", Share and the Open button. |
+| Linux AppImage (#56) | 0.11.0 | Skip. Linux packaging. |
+| GitHub callouts: `> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]` (#66) | 0.12.0 | Port, with the reader files (step 2). |
+| Footnotes, with a one-function change to md4c (#67) | 0.12.0 | Port, with the reader files and the core (step 2). |
+| Front matter shown as a table of keys and values (#67) | 0.12.0 | Port, with the core (step 2). Not in the owner's list; it comes with the core, and before it a file with front matter showed a stray heading that moved section copy off by one section. |
+| Code colours with highlight.js 11.12.0 and its 36 common languages, loaded only for a document with tagged code (#68) | 0.12.0 | Port, with the reader files (step 2). |
+| A copy button on code blocks (#69, #72) | 0.12.0 | Port. It comes with the reader files (step 2). The app then copies the code through its own clipboard, as it does for sections (step 3). On a phone a tap on a block shows the button. |
+| The `leanmark` command returns at once in a terminal (#70) | 0.12.0 | Skip. A phone has no terminal. |
+| Build provenance attestations (#46) | after 0.8.0 | Already in 0.3.0 (PR #33). |
+| Store packs, README pictures, badges and site pages (#43, #50, #55, #57, #58, #59, #63, #64, #65) | after 0.8.0 | Skip. The desktop's store listing, README and site. |
+| Pages deployed from a separate job (#51) | after 0.9.0 | Skip. The desktop site's workflow. |
+
+### Japanese on Android
+
+- The reader page: the desktop's Japanese table in reader.js, unchanged.
+  The app opens `reader.html?lang=ja` when the interface is Japanese, so
+  the first paint is Japanese, and the page marks itself `lang="ja"`, so
+  the WebView draws it with Japanese glyphs rather than Chinese ones.
+- The setting: System, English, 简体中文 or 日本語, saved as `language`
+  with the desktop's names (`system`, `en`, `zh-CN`, `ja`). Settings from
+  0.3.0 have `system`, `en`, `zh-CN` or nothing, and read the same: an
+  English phone sees no change. 0.3.0 reads a saved `ja` as System.
+- System follows the language Android picks for the app: `values-ja` for
+  ja and ja-JP, including a per-app language on Android 13 and later.
+- The app's own text: `values-ja/strings.xml` has the desktop's Japanese
+  for every app string whose English the desktop translates. The others
+  stay English, the fallback, and are listed in the pull request and
+  under Known gaps. A JVM test checks each Japanese string against the
+  desktop's tables, as for Chinese.
+- The bundle already keeps every language in the base APK; CI checks that
+  an English arm64 phone gets the Japanese strings too.
+
+### Not in this version
+
+- The update check (0.10.0): no network permission, and Google Play
+  handles updates.
+- Drag and drop (0.11.0), the `leanmark` terminal command (0.12.0) and
+  the Linux packages (0.11.0): desktop only.
+
+### Steps
+
+Each step is its own pull request: failing tests first, then the change,
+merged when CI is green. This file is updated with every merge.
+
+1. This plan.
+2. Reader files and core from desktop tag v0.12.0 with
+   `scripts/update-reader-assets.sh`. The script also copies KaTeX 0.19.1
+   (its script, its stylesheet and the 20 woff2 fonts) and highlight.js
+   11.12.0, the same files the desktop's `scripts/stage-runtime-assets.mjs`
+   stages, from a checkout with `npm ci`. It copies the core's
+   `UpdateCheck.h` and `HostJson.h` into `native-tests/core/`: only the
+   desktop's core tests include them, and they are not built into the app.
+   The app serves the new files from the reader origin, and
+   THIRD_PARTY_NOTICES.md adds KaTeX, highlight.js, the Octicons callout
+   icons and the md4c change. Tests first: a JVM test that the app serves
+   exactly the files the core lists for lazy loading plus the others, and
+   emulator tests with the desktop's own fixtures (`math.md`,
+   `callouts.md`, `footnotes.md`, `code.md`), each opened through
+   `ACTION_VIEW` with a `content://` URI: formulas typeset with no request
+   blocked, callouts with their titles and icons, footnotes whose links
+   stay in the page, code colours in all five themes, front matter as a
+   table, scroll and rotation. Measured: APK, bundle and arm64 sizes from
+   CI before and after, with the math files' share; cold start, total PSS
+   after large.md and jank from the budgets job.
+3. Code blocks copied through the app: the host message adds `copyText`,
+   and the app puts the block's code on the clipboard as it does for
+   sections. A copy the clipboard refuses says "LeanMark could not copy to
+   the clipboard.", the desktop's sentence, in Chinese from the desktop's
+   table. Emulator test: tap a block, tap its button, and the clipboard
+   holds the code exactly.
+4. Japanese interface, as above. Emulator tests open a file through
+   `ACTION_VIEW` in Japanese, save the choice and use it on the next
+   start, keep it through scrolling and rotation, show a corrupt file and
+   a file over the size limit with their messages in Japanese, and follow
+   a per-app language on API 34. In Chinese and in Japanese, at 320 dp
+   wide: the toolbar, the start page, a document and the settings sheet
+   fit with no text cut off.
+5. The version in the settings sheet: the host message names the app's
+   version name, and the sheet shows "LeanMark 0.4.0" in every language.
+   No update check. Checked at 320 dp in Chinese and Japanese too.
+6. Version 0.4.0 (versionCode 6): `CHANGELOG.md`, README,
+   `fastlane/metadata/android/en-US/changelogs/6.txt` and
+   `docs/releases/v0.4.0.md`. Then the v0.4.0 tag, the "Release files" run
+   and the "Play bundle" run, if this session may create tags.
+7. After the release: the README, the site and the screenshots, and the
+   Play description in `fastlane/metadata/android/en-US/`.
+
+Every change keeps the stack (Kotlin, classic Views, WebView), adds no
+library to the app, and keeps the app without permissions. KaTeX and
+highlight.js are files the reader page loads, not app libraries; their
+size is measured in step 2.
 
 ## Releasing 0.3.0
 
-After the version bump is merged, from a clone of main at that commit:
+How 0.3.0 was released. After the version bump is merged, from a clone of
+main at that commit:
 
 ```sh
 git tag -a v0.3.0 -F docs/releases/v0.3.0.md
