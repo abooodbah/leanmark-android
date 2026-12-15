@@ -180,10 +180,29 @@ Updated with every merge. The next session starts here.
   lowest and highest drawn times and simple.md's medians when timed
   first and when timed second. `scripts/test-measure.sh` checks the
   order with a stand-in adb in the build job.
+- Japanese interface (PR #44), from desktop 0.9.0. The Language choice
+  in the settings sheet is System, English, 简体中文 or 日本語, saved as `ja`
+  beside `system`, `en` and `zh-CN`, and the page opens as
+  `reader.html?lang=ja`. Settings saved by 0.3.0 read the same; 0.3.0
+  reads a saved `ja` as System. `values-ja/language.xml` makes System
+  follow a Japanese phone or a Japanese per-app language.
+  `values-ja/strings.xml` has the desktop's Japanese, word for word, for
+  `cannot_parse`, `too_large`, `open_before_copying` and `copy_failed`;
+  the twelve strings listed for 0.3.0 stay English. Up to 360 px the
+  toolbar buttons have 8 px at each side instead of 10: at 320 dp the
+  Japanese labels made the row 3 px too wide and left the find field 94
+  px wide. `PhoneLayoutTest` checks the toolbar, the start page, a
+  document and the settings sheet at 320 dp in Chinese and in Japanese;
+  `JapaneseTest` (6) opens files in Japanese, keeps the choice through
+  scrolling and rotation, shows a corrupt and a huge file's messages in
+  Japanese and follows a per-app language. CI checks that an English
+  arm64 phone gets the Japanese strings. APK 2,686,918 to 2,687,638
+  bytes, bundle 2,500,639 to 2,501,015 (run 49597225258).
+  `mutations/japanese.json` has 9 entries; the PR gives the run.
 
 ## In progress
 
-- 0.4.0, step 4: Japanese interface.
+- 0.4.0, step 5: the version in the settings sheet.
 
 ## Plan for 0.4.0
 
@@ -469,12 +488,18 @@ need a phone to verify, so they are not clear wins.
 - The tablet emulator job runs only `WideLayoutTest`; the other tests
   assume a phone. On that tablet Android 14 letterboxes the app when it
   asks for portrait, so the test's portrait page is 463 px wide.
-- The Chinese text has not been reviewed by a native speaker, as on the
-  desktop. Traditional Chinese keeps English. The twelve app strings
-  listed under Done stay English in a Chinese interface, and text inside
-  Mermaid diagrams, the store texts, the fastlane texts and the site are
-  English.
+- The Chinese and Japanese text has not been reviewed by a native
+  speaker, as on the desktop, which checked its Japanese by
+  back-translation. Traditional Chinese keeps English. The twelve app
+  strings listed under Done stay English in a Chinese or Japanese
+  interface, and text inside Mermaid diagrams, the store texts, the
+  fastlane texts and the site are English.
 - The per-app language test needs Android 13, so it runs on API 34 only.
+- NightModeTest checks that the new colours show in less than half the
+  time the diagrams take to be drawn again. On API 34 it missed by a few
+  milliseconds twice with no change to that code (281 against 558 ms in
+  run 49543189744, 312 against 560 ms in run 49597225258), and passed on
+  the next run.
 
 - On a phone held upright the three text widths look the same: the screen
   is narrower than the 720 px column. They differ in landscape, on tablets

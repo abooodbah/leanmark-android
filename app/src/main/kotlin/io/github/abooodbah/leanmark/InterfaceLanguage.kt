@@ -1,19 +1,20 @@
 package io.github.abooodbah.leanmark
 
 /**
- * The interface language from desktop LeanMark 0.8.0. The setting is
- * "system", "en" or "zh-CN", saved as the desktop names it; English is the
- * fallback for every string without a translation. This follows the core's
+ * The interface language from desktop LeanMark 0.8.0, with Japanese from
+ * 0.9.0. The setting is "system", "en", "zh-CN" or "ja", saved as the
+ * desktop names it; English is the fallback for every string without a
+ * translation. Version 0.3.0 reads a saved "ja" as "system". This follows the core's
  * ParseLanguageSetting and ResolveInterfaceLanguage. On Android, "system"
  * is the language Android picks for the app from the phone's languages
  * (R.string.interface_language), so the page and the app's own strings
  * always agree.
  */
 object InterfaceLanguage {
-    val SETTINGS = listOf("system", "en", "zh-CN")
+    val SETTINGS = listOf("system", "en", "zh-CN", "ja")
 
     /** The languages the reader page has tables for. */
-    val LANGUAGES = listOf("en", "zh-CN")
+    val LANGUAGES = listOf("en", "zh-CN", "ja")
 
     /** A saved or page-requested name, ignoring ASCII case; anything else gives "system". */
     fun settingName(name: String?): String {
