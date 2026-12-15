@@ -10,6 +10,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.fail
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -53,7 +54,9 @@ class CodeCopyTest {
         Reader.waitFor(scenario, "window.innerWidth > window.innerHeight")
         try {
             emptyClipboard(scenario)
+            waitUntilStill(scenario)
             val index = (Reader.js(scenario, BLOCK_IN_VIEW) as Number).toInt()
+            waitUntilStill(scenario)
             val expected = Reader.js(
                 scenario,
                 "document.querySelectorAll('#article pre')[$index].querySelector('code').textContent.replace(/\\n$/, '')",
@@ -127,6 +130,26 @@ class CodeCopyTest {
         val down = SystemClock.uptimeMillis()
         Focus.touch(activity!!, MotionEvent.ACTION_DOWN, down, down, x, y)
         Focus.touch(activity!!, MotionEvent.ACTION_UP, down, down + 60, x, y)
+    }
+
+    /**
+     * Waits until the page has stopped moving: the same scroll position and
+     * height for half a second. A swipe's fling and the new layout after a
+     * rotation can still move the blocks, and a tap aimed at a moving block
+     * lands on another one.
+     */
+    private fun waitUntilStill(scenario: ActivityScenario<MainActivity>) {
+        val deadline = SystemClock.uptimeMillis() + 15_000
+        var last: Any? = null
+        var same = 0
+        while (SystemClock.uptimeMillis() < deadline) {
+            val now = Reader.js(scenario, "window.scrollY + ',' + document.documentElement.scrollHeight + ',' + window.innerWidth")
+            same = if (now == last) same + 1 else 0
+            if (same >= 5) return
+            last = now
+            SystemClock.sleep(100)
+        }
+        fail("the page kept moving: $last")
     }
 
     private fun emptyClipboard(scenario: ActivityScenario<MainActivity>) {
