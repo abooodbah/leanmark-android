@@ -247,7 +247,8 @@ Updated with every merge. The next session starts here.
   Version 0.4.0 is merged (PR #49, ec44765) but not tagged: this session
   could not create the tag. `git push origin v0.4.0` failed with "error:
   RPC failed; HTTP 403 curl 22 The requested URL returned error: 403",
-  and the REST call `POST repos/abooodbah/leanmark-android/git/tags` with
+  then "send-pack: unexpected disconnect while reading sideband packet"
+  and "fatal: the remote end hung up unexpectedly", and the REST call `POST repos/abooodbah/leanmark-android/git/tags` with
   "Write access to this GitHub API path is not permitted through this
   proxy. (HTTP 403)". So the GitHub release, the "Release files" run and
   the "Play bundle" run are not done; both runs need the tag. The tag goes
@@ -392,13 +393,17 @@ gh workflow run release.yml -f tag=v0.4.0
 gh release edit v0.4.0 --draft=false
 gh workflow run play-bundle.yml -f tag=v0.4.0
 # When the release is public: the README and site for 0.4.0.
-gh pr merge 53 --merge
+gh pr merge 53 --merge \
+  --subject "Bring the README, site and screenshots up to date with 0.4.0 (#53)" \
+  --body "The README and the site describe 0.4.0."
 ```
 
 #53 waits for the release because `pages.yml` deploys `site/` from main,
-and its README points to `LeanMark-0.4.0.apk` on the release page. It moves
-itself from In progress to Done in this file. After it, the tag item under
-In progress can go.
+so merging it puts the 0.4.0 features on the public page. The README on
+main already names 0.4.0 since #49. The `--subject` and `--body` keep the
+merge commit in the same form as the others, without the pull request's
+description. #53 moves itself from In progress to Done in this file.
+After it, the tag item under In progress can go.
 
 The "Release files" run attests `LeanMark-0.4.0.apk` and
 `LeanMark-0.4.0.aab`, then attaches them with `LeanMark-0.4.0-debug.apk`,
