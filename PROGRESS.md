@@ -248,9 +248,10 @@ Updated with every merge. The next session starts here.
   the one for Play. showcase.md ends with a formula, a callout and code
   in colour, taken from the desktop's math.md, callouts.md and code.md
   fixtures, and the dark screenshot shows that end; the light one still
-  shows the top. The no-math KaTeX test opens code.md instead, and the
-  phone layout check skips the MathML that KaTeX keeps for screen
-  readers.
+  shows the top. The no-math KaTeX test opens code.md instead; a new
+  MathTest case checks that the showcase's formula is drawn and that only
+  its local picture is refused. The phone layout check skips the MathML
+  that KaTeX keeps for screen readers.
 
 ## In progress
 

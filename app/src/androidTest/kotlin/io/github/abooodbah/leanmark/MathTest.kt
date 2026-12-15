@@ -65,6 +65,20 @@ class MathTest {
     }
 
     @Test
+    fun theShowcaseFormulaIsDrawnAndOnlyItsLocalPictureIsRefused() = Reader.open("showcase.md").use { scenario ->
+        Reader.waitForDocument(scenario)
+        Reader.waitFor(scenario, MATH_READY)
+        assertEquals(1L, count(scenario, "#article .katex"))
+        assertEquals(1L, count(scenario, "#article .katex-display"))
+        assertEquals(0L, count(scenario, "#article .katex-error"))
+        Reader.waitFor(scenario, KATEX_FONT_LOADED)
+        // The page asks for nothing the app does not serve. The showcase's
+        // picture of a file next to it is refused, as every local image is.
+        assertEquals(listOf(ReaderAssets.ORIGIN + "/assets/local-architecture.svg"), Offline.blocked(scenario))
+        assertEquals("", Reader.js(scenario, Offline.OTHER_ORIGINS))
+    }
+
+    @Test
     fun aFileThatIsNotUtf8GetsTheCoresMessage() = Reader.open("math-utf16.md").use { scenario ->
         Reader.waitForError(scenario)
         assertTrue(Reader.text(scenario, "#stateMessage").orEmpty().contains("not valid UTF-8"))
