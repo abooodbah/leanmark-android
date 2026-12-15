@@ -104,7 +104,8 @@ class CodeColourTest {
         val texts = assets.list("real")!!.map { name -> assets.open("real/$name").use { it.readBytes() } }
         val cycle = texts.sumOf { it.size + 2L }
         val cycles = (FixtureProvider.LARGE_BYTES + cycle - 1) / cycle
-        val fence = Regex("(?m)^```(sh|bash)[ \\t]*$")
+        // Backtick and tilde fences, some indented in lists.
+        val fence = Regex("(?m)^[ \\t]*(```|~~~)(sh|bash)[ \\t]*$")
         return cycles * texts.sumOf { fence.findAll(String(it, Charsets.UTF_8)).count() }
     }
 

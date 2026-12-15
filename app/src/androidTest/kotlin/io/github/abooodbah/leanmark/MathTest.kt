@@ -58,8 +58,9 @@ class MathTest {
     fun aDocumentWithoutMathDoesNotLoadKatex() = Reader.open("showcase.md").use { scenario ->
         Reader.waitForDocument(scenario)
         assertEquals(false, Reader.js(scenario, KATEX_LOADED))
-        // A plain document asks for nothing the app does not serve.
-        assertEquals(emptyList<String>(), Offline.blocked(scenario))
+        // The page asks for nothing the app does not serve. The showcase's
+        // picture of a file next to it is refused, as every local image is.
+        assertEquals(listOf(ReaderAssets.ORIGIN + "/assets/local-architecture.svg"), Offline.blocked(scenario))
         assertEquals("", Reader.js(scenario, Offline.OTHER_ORIGINS))
     }
 
@@ -105,11 +106,14 @@ class MathTest {
 
 /** Checks that a page used only the app's own files. */
 object Offline {
-    /** Every request the app refused, in order. */
+    /**
+     * Every request the app refused, in order, apart from /favicon.ico: the
+     * WebView asks for that on every page by itself, and it is refused too.
+     */
     fun blocked(scenario: ActivityScenario<MainActivity>): List<String> {
         var list = emptyList<String>()
         scenario.onActivity { list = it.blockedRequests.toList() }
-        return list
+        return list.filter { it != ReaderAssets.ORIGIN + "/favicon.ico" }
     }
 
     /** Resources the page loaded from anywhere but the reader origin, joined by spaces. */

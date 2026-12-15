@@ -1,12 +1,15 @@
 package io.github.abooodbah.leanmark
 
 import android.content.pm.ActivityInfo
+import android.os.SystemClock
+import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -105,21 +108,37 @@ class CalloutFootnoteTest {
         // Room above, between and below, so both ends can scroll under the toolbar.
         Reader.js(scenario, SPACERS)
         Reader.js(scenario, "document.getElementById('fnref:3').click()")
-        Reader.waitFor(scenario, placed("fn:3"))
+        waitUntilPlaced(scenario, "fn:3")
         Reader.js(scenario, "document.getElementById('fn:3').querySelector('a.footnote-backref').click()")
-        Reader.waitFor(scenario, placed("fnref:3"))
+        waitUntilPlaced(scenario, "fnref:3")
         // The links stay in the page: nothing is refused and no other app is asked.
         assertEquals(emptyList<String>(), Offline.blocked(scenario))
         assertEquals("", Reader.text(scenario, "#statusToast").orEmpty())
     }
 
     /** True once [id] is on screen below the toolbar and the page has stopped moving. */
-    private fun placed(id: String) = """(function () {
+    /** Waits until element [id] has stopped below the toolbar and in view; a failure says where it is. */
+    private fun waitUntilPlaced(scenario: ActivityScenario<MainActivity>, id: String) {
+        val deadline = SystemClock.uptimeMillis() + 10_000
+        var look = JSONObject()
+        while (SystemClock.uptimeMillis() < deadline) {
+            look = JSONObject(Reader.js(scenario, where(id)) as String)
+            if (look.getBoolean("placed")) return
+            SystemClock.sleep(100)
+        }
+        fail("$id is not in view below the toolbar: $look")
+    }
+
+    private fun where(id: String) = """(function () {
         var box = document.getElementById('$id').getBoundingClientRect();
         var toolbar = document.querySelector('.chrome').getBoundingClientRect().bottom;
         var still = window.__lastY === window.scrollY;
         window.__lastY = window.scrollY;
-        return still && box.top >= toolbar - 1 && box.bottom <= window.innerHeight + 1;
+        return JSON.stringify({
+          placed: still && box.top >= toolbar - 1 && box.bottom <= window.innerHeight + 1,
+          top: box.top, bottom: box.bottom, toolbar: toolbar, scrollY: window.scrollY,
+          height: window.innerHeight, hash: location.hash
+        });
       })()"""
 
     private companion object {
