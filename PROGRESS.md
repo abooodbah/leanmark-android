@@ -245,8 +245,12 @@ Updated with every merge. The next session starts here.
   Japanese interface, and says the math fonts and code colours are part
   of the app. The README now says the bundle on a GitHub release is
   signed with the release key, and that the "Play bundle" workflow makes
-  the one for Play. The screenshots taken on 0.4.0 match the 0.3.0 ones
-  pixel for pixel, so the images stay as they are.
+  the one for Play. showcase.md ends with a formula, a callout and code
+  in colour, taken from the desktop's math.md, callouts.md and code.md
+  fixtures, and the dark screenshot shows that end; the light one still
+  shows the top. The no-math KaTeX test opens code.md instead, and the
+  phone layout check skips the MathML that KaTeX keeps for screen
+  readers.
 
 ## In progress
 

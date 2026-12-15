@@ -116,7 +116,9 @@ from the repository's secrets and keeps it as a workflow artifact for 7 days.
 `store/` holds what Play Console asks for: the short and full
 descriptions, the data safety and content rating answers, the closed-test
 plan (`store/closed-test.md`), and light and dark screenshots taken on an
-emulator by the `screenshots` CI job (`scripts/screenshots.sh`). That job
-runs on pull requests from branches whose names start with `store` or
-contain `-store-`, and `scripts/fetch-screenshots.sh` copies its images
-into `store/screenshots/`.
+emulator by the `screenshots` CI job (`scripts/screenshots.sh`). The light
+one shows the top of the test file `showcase.md`, the dark one its end,
+with a formula, a callout and code in colour. That job runs on pull
+requests from branches whose names start with `store` or contain
+`-store-`, and `scripts/fetch-screenshots.sh` copies its images into
+`store/screenshots/`.
