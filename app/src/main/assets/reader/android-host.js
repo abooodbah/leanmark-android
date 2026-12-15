@@ -303,7 +303,9 @@
   // buttons ran past the right edge of a phone. These rules give the find
   // field the room that is left, and keep every control in one row on
   // screen down to 320 px: the theme button shows only its dot, which names
-  // the theme for screen readers through the button's label.
+  // the theme for screen readers through the button's label. Up to 360 px
+  // the buttons have 8 px at each side instead of 10, so with the Japanese
+  // labels the find field still gets 96 px at 320 px.
   //
   // On a phone the settings panel becomes a sheet at the bottom of the
   // screen instead of a full-height panel that covers the document, and the
@@ -337,6 +339,7 @@
     "}" +
     "@media (max-width: 360px) {" +
     " .topbar { padding-right: 8px; padding-left: 8px; }" +
+    " .toolbar .button { padding-right: 8px; padding-left: 8px; }" +
     "}";
   document.head.appendChild(phoneStyle);
 
