@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Japanese from desktop LeanMark 0.9.0 and later (assets/reader.js), word
+     for word, for the app's strings whose English the desktop translates.
+     Android uses these for ja and every Japanese region. -->
+<resources>
+    <string name="cannot_parse">LeanMark はこの Markdown ドキュメントを解析できませんでした。</string>
+    <string name="too_large">このファイルは LeanMark の安全上限 32 MB を超えています。元のテキストを確認するには、エディターで開いてください。</string>
+    <string name="open_before_copying">コピーする前にドキュメントを開いてください。</string>
+    <string name="copy_failed">LeanMark はクリップボードにコピーできませんでした。</string>
+</resources>
