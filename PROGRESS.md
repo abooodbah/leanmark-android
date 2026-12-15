@@ -150,8 +150,9 @@ Updated with every merge. The next session starts here.
   (+425,381), of which KaTeX is 340,009; bundle 2,075,510 to 2,499,832;
   an arm64 phone installs 1,625,706 to 2,035,087 bytes and downloads
   1,305,737 to 1,709,152 (main run 47102066287, branch run 49537505741).
-  Total PSS after large.md 3.6%, 1.6% and 0.6% higher in three budgets
-  runs (49531458147, 49532017251, 49537505741). Tests: `MathTest` (5),
+  Total PSS after large.md 3.6%, 1.6%, 0.6% and 5.0% higher in four
+  budgets runs (49531458147, 49532017251, 49537505741, 49543189744).
+  Tests: `MathTest` (5),
   `CalloutFootnoteTest` (5), `CodeColourTest` (4), two more in
   `ReaderAssetsTest`. `scripts/mutations.py` gained a `core` suite, the
   desktop's core tests built against the shipped core, for lines only
@@ -479,20 +480,30 @@ need a phone to verify, so they are not clear wins.
   it.
 - highlight.js's common build has no PowerShell, so PowerShell blocks stay
   plain, as on the desktop.
-- large.md (1 MiB, 99 coloured blocks) is drawn later in two of three
-  budgets runs of PR #42: medians of 3 went 1,953 to 2,458, 3,171 to
-  3,086 and 3,258 to 3,918 ms, with the fastest rounds about the same
-  (1,924 and 1,938, 3,154 and 3,075, 2,986 and 2,992). The page's own
-  render step was 5%, 7% and 15% longer. The same reader in headless
-  Chrome on a desktop CPU, unthrottled, opening large.md with
-  highlight.js served and then refused (two rounds of five, medians):
-  colouring takes 35 to 50 ms of script, and the renderer spends 60 to
-  200 ms more outside script, where style, layout and paint are counted.
-  Callouts, footnotes, code blocks and math take about 10 ms of script.
-  When that work lands before the first frame, the document is drawn
-  later. It is in the desktop's reader.js, which the app ships
-  unchanged. simple.md is not affected (1,036 and 1,026 ms in run
-  49537505741).
+- large.md (1 MiB, 99 coloured blocks) is drawn later in two of four
+  budgets runs of PR #42 and earlier in one: medians of 3 went 1,953 to
+  2,458, 3,171 to 3,086, 3,258 to 3,918 and 3,376 to 2,813 ms. The
+  page's own render step was 5%, 7% and 15% longer in the first three
+  runs and 6% shorter in the fourth. The same reader in headless Chrome
+  on a desktop CPU, unthrottled, opening large.md with highlight.js
+  served and then refused (two rounds of five, medians): colouring takes
+  35 to 50 ms of script, and the renderer spends 60 to 200 ms more
+  outside script, where style, layout and paint are counted. Callouts,
+  footnotes, code blocks and math take about 10 ms of script. When that
+  work lands before the first frame, the document is drawn later. It is
+  in the desktop's reader.js, which the app ships unchanged.
+- simple.md drawn after a cold start falls into a fast and a slow group
+  on the API 34 emulator, for main and branch alike. Over the four
+  budgets runs of PR #42 (36 starts each), the fast group's median was
+  1,014 ms for main and 996 for the branch, the slow group's 2,086 and
+  1,897, but the branch fell into the slow group 16 times against main's
+  9, so the median of 9 moved from 936 to 1,496 and from 1,047 to 1,798
+  ms in two runs. The time that moves is the wait for the WebView's
+  visual state callback after the document is sent; the page's own time
+  from the document to the screen was the same (741 and 757 ms in run
+  49543189744). simple.md loads neither KaTeX nor highlight.js. The
+  branch is always measured second in each round, so these runs do not
+  settle it. The phone test below is the check.
 
 ## Measured numbers
 
