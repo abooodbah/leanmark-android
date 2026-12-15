@@ -99,11 +99,29 @@ class CodeCopyTest {
         return text.substring(start, text.indexOf("\n```", start))
     }
 
-    /** A tap near the top left of block [index], then a tap on the button it shows. */
+    /**
+     * A tap near the top left of block [index], then a tap on the button it
+     * shows. On the CI emulators the WebView now and then drops a tap, as it
+     * drops a swipe (see Reader.scrollDownByTouch), so the block is tapped
+     * up to three times, until its button shows.
+     */
     private fun copyBlock(scenario: ActivityScenario<MainActivity>, index: Int) {
-        tap(scenario, "document.querySelectorAll('#article pre')[$index]", dx = 24.0, dy = 24.0)
-        Reader.waitFor(scenario, "document.getElementById('codeCopy').hasAttribute('data-shown')")
+        for (attempt in 1..3) {
+            tap(scenario, "document.querySelectorAll('#article pre')[$index]", dx = 24.0, dy = 24.0)
+            if (becomes(scenario, BUTTON_SHOWN, timeoutMs = 5_000)) break
+        }
+        Reader.waitFor(scenario, BUTTON_SHOWN)
         tap(scenario, "document.querySelector('#codeCopy .copy-code')")
+    }
+
+    /** True once [condition] holds in the page, false if it does not within [timeoutMs]. */
+    private fun becomes(scenario: ActivityScenario<MainActivity>, condition: String, timeoutMs: Long): Boolean {
+        val deadline = SystemClock.uptimeMillis() + timeoutMs
+        while (SystemClock.uptimeMillis() < deadline) {
+            if (Reader.js(scenario, "Boolean($condition)") == true) return true
+            SystemClock.sleep(100)
+        }
+        return false
     }
 
     /**
@@ -189,6 +207,7 @@ class CodeCopyTest {
 
     private companion object {
         const val CODE_READY = "document.documentElement.dataset.codeState === 'ready'"
+        const val BUTTON_SHOWN = "document.getElementById('codeCopy').hasAttribute('data-shown')"
 
         /**
          * The first code block whose top is in the lower part of the view,
