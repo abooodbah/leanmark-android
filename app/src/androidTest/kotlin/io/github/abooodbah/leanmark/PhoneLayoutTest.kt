@@ -109,6 +109,7 @@ class PhoneLayoutTest {
      * whole: inside the page's width, not wider than its own box, and not
      * clipped sideways by a box around it; otherwise what is cut. Code and
      * tables that scroll sideways are not cut: the reader can scroll them.
+     * Text that only screen readers get, in a 1 px box, is not shown.
      */
     private fun textProblems(root: String) = """(function (root) {
         var width = document.documentElement.clientWidth;
@@ -136,7 +137,9 @@ class PhoneLayoutTest {
           }) || (element.tagName === 'INPUT' && element.placeholder);
           if (!ownText || !shown(element)) return;
           var box = element.getBoundingClientRect();
-          if (box.width < 1) return;
+          // A 1 px box with its text clipped is the reader's text for screen
+          // readers only, such as the find field's label.
+          if (box.width < 1 || (box.width <= 1 && box.height <= 1)) return;
           if ((box.left < -0.5 || box.right > width + 0.5) && !scrolls(element)) {
             problems.push(name(element) + ' spans ' + Math.round(box.left) + ' to ' + Math.round(box.right) + ' of ' + width);
           }
