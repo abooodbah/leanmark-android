@@ -2,7 +2,9 @@ package io.github.abooodbah.leanmark
 
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import kotlin.math.roundToInt
@@ -12,9 +14,17 @@ import kotlin.math.roundToInt
  * in one row, with nothing to scroll sideways, and the theme dot shown. The
  * desktop CSS hides some controls below 760 px but still let the row grow
  * past a phone's width, so the Open button was cut at the right edge.
+ * In Chinese and in Japanese, at 320 dp, the toolbar, the start page, a
+ * document and the settings sheet show all their text, nothing cut off.
  */
 @RunWith(AndroidJUnit4::class)
 class PhoneLayoutTest {
+
+    @Before
+    @After
+    fun startFromDefaults() {
+        Reader.context.getSharedPreferences("reader", 0).edit().clear().commit()
+    }
 
     @Test
     fun theToolbarFitsThisPhone() = Reader.open("showcase.md").use { scenario ->
@@ -36,6 +46,53 @@ class PhoneLayoutTest {
         assertEquals("", Reader.js(scenario, TOOLBAR_PROBLEMS))
     }
 
+    @Test
+    fun aDocumentFitsASmallPhoneInChinese() = documentFits("zh-CN")
+
+    @Test
+    fun aDocumentFitsASmallPhoneInJapanese() = documentFits("ja")
+
+    @Test
+    fun theStartPageFitsASmallPhoneInChinese() = startPageFits("zh-CN")
+
+    @Test
+    fun theStartPageFitsASmallPhoneInJapanese() = startPageFits("ja")
+
+    @Test
+    fun theSettingsSheetFitsASmallPhoneInChinese() = sheetFits("zh-CN")
+
+    @Test
+    fun theSettingsSheetFitsASmallPhoneInJapanese() = sheetFits("ja")
+
+    private fun inLanguage(language: String, open: () -> ActivityScenario<MainActivity>, check: (ActivityScenario<MainActivity>) -> Unit) {
+        Reader.context.getSharedPreferences("reader", 0).edit().putString("language", language).commit()
+        open().use { scenario ->
+            Reader.waitFor(scenario, "document.documentElement.dataset.renderState === 'ready' && document.documentElement.lang === '$language'")
+            narrow(scenario, 320)
+            check(scenario)
+        }
+    }
+
+    private fun documentFits(language: String) = inLanguage(language, { Reader.open("showcase.md") }) { scenario ->
+        Reader.waitForDocument(scenario)
+        assertEquals("", Reader.js(scenario, TOOLBAR_PROBLEMS))
+        assertEquals("", Reader.js(scenario, textProblems("document.querySelector('.chrome')")))
+        assertEquals("", Reader.js(scenario, textProblems("document.getElementById('readerPane')")))
+    }
+
+    private fun startPageFits(language: String) =
+        inLanguage(language, { ActivityScenario.launch(MainActivity::class.java) }) { scenario ->
+            Reader.waitFor(scenario, "!document.getElementById('statePane').hidden")
+            assertEquals("", Reader.js(scenario, textProblems("document.body")))
+        }
+
+    private fun sheetFits(language: String) = inLanguage(language, { Reader.open("simple.md") }) { scenario ->
+        Reader.waitForDocument(scenario)
+        Reader.js(scenario, "document.getElementById('settingsButton').click()")
+        Reader.waitFor(scenario, "!document.getElementById('settingsPanel').hidden")
+        assertEquals("", Reader.js(scenario, textProblems("document.getElementById('settingsPanel')")))
+    }
+
     /** Makes the WebView [dp] wide, as on a smaller screen, and waits for the page to follow. */
     private fun narrow(scenario: ActivityScenario<MainActivity>, dp: Int) {
         scenario.onActivity { activity ->
@@ -46,6 +103,61 @@ class PhoneLayoutTest {
         }
         Reader.waitFor(scenario, "document.documentElement.clientWidth <= $dp")
     }
+
+    /**
+     * An empty string when every element with text under [root] is shown
+     * whole: inside the page's width, not wider than its own box, and not
+     * clipped sideways by a box around it; otherwise what is cut. Code and
+     * tables that scroll sideways are not cut: the reader can scroll them.
+     */
+    private fun textProblems(root: String) = """(function (root) {
+        var width = document.documentElement.clientWidth;
+        var problems = [];
+        function name(element) {
+          return element.tagName.toLowerCase() + (element.id ? '#' + element.id : '') +
+            ' "' + (element.textContent || element.placeholder || '').trim().slice(0, 24) + '"';
+        }
+        function scrolls(element) {
+          for (var node = element.parentElement; node && node !== document.documentElement; node = node.parentElement) {
+            if (/auto|scroll/.test(getComputedStyle(node).overflowX)) return true;
+          }
+          return false;
+        }
+        function shown(element) {
+          for (var node = element; node && node.nodeType === 1; node = node.parentNode) {
+            var style = getComputedStyle(node);
+            if (style.display === 'none' || style.visibility === 'hidden') return false;
+          }
+          return true;
+        }
+        Array.prototype.forEach.call(root.querySelectorAll('*'), function (element) {
+          var ownText = Array.prototype.some.call(element.childNodes, function (node) {
+            return node.nodeType === 3 && node.textContent.trim();
+          }) || (element.tagName === 'INPUT' && element.placeholder);
+          if (!ownText || !shown(element)) return;
+          var box = element.getBoundingClientRect();
+          if (box.width < 1) return;
+          if ((box.left < -0.5 || box.right > width + 0.5) && !scrolls(element)) {
+            problems.push(name(element) + ' spans ' + Math.round(box.left) + ' to ' + Math.round(box.right) + ' of ' + width);
+          }
+          if (element.tagName !== 'INPUT' && element.scrollWidth > element.clientWidth + 1 &&
+              /hidden|clip/.test(getComputedStyle(element).overflowX)) {
+            problems.push(name(element) + ' cuts its text: ' + element.scrollWidth + ' > ' + element.clientWidth);
+          }
+          for (var outer = element.parentElement; outer && outer !== document.documentElement; outer = outer.parentElement) {
+            var clip = getComputedStyle(outer).overflowX;
+            if (clip === 'visible') continue;
+            if (!/hidden|clip/.test(clip)) break;
+            var bounds = outer.getBoundingClientRect();
+            if (box.left < bounds.left - 0.5 || box.right > bounds.right + 0.5) {
+              problems.push(name(element) + ' is clipped by ' + name(outer));
+            }
+            break;
+          }
+        });
+        if (document.documentElement.scrollWidth > width + 0.5) problems.push('the page scrolls sideways');
+        return problems.join('; ');
+      })($root)"""
 
     private companion object {
         /** An empty string when the toolbar fits, otherwise what is wrong. */
