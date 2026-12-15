@@ -4,6 +4,41 @@ All notable changes to LeanMark for Android. The project follows semantic
 versioning. The release notes for each version are in `docs/releases/`
 (from 0.2.0) and, shorter, in `fastlane/metadata/android/en-US/changelogs/`.
 
+## [0.4.0] - 2026-12-15
+
+The reader page and the Markdown core from desktop LeanMark 0.12.0.
+
+### Added
+
+- Math: TeX between `$...$` and `$$...$$` typeset offline with KaTeX
+  0.19.1, from desktop 0.9.0. KaTeX's script, stylesheet and fonts ship in
+  the APK and load only for a document with math.
+- Callouts (`> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`,
+  `[!CAUTION]`), footnotes, front matter as a table, and code colours with
+  highlight.js 11.12.0, from desktop 0.12.0. highlight.js loads only for
+  a document with a fenced block that names a language.
+- A copy button on code blocks, from desktop 0.12.0. On a phone a tap on
+  a block shows it. The app puts the code on the clipboard and says
+  "LeanMark could not copy to the clipboard." when Android refuses the
+  copy.
+- Japanese interface, from desktop 0.9.0. The app shows it when the
+  phone's language is Japanese, and the settings sheet's Language choice
+  is System, English, 简体中文 or 日本語. The reader page uses the
+  desktop's Japanese strings; the app's own messages use Android
+  resources with the desktop's Japanese where the desktop has it, and
+  English otherwise. Settings saved by 0.3.0 read the same.
+- The settings sheet names the running version, as desktop 0.10.0 does.
+  The desktop's check for new versions is not included: the app has no
+  network permission, and Google Play handles updates.
+
+### Changed
+
+- The release APK grows from 2,261,389 to 2,687,638 bytes. KaTeX's
+  script, stylesheet and fonts are 340,009 bytes of that, highlight.js
+  43,620.
+- On screens up to 360 px wide the toolbar buttons have 8 px at each side
+  instead of 10, so the Japanese labels fit at 320 dp.
+
 ## [0.3.0] - 2026-11-18
 
 The reader page and the Markdown core from desktop LeanMark 0.8.0.

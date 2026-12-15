@@ -4,11 +4,11 @@ A read-only viewer for Markdown files on Android. It is the Android companion
 to the desktop app at https://github.com/abooodbah/leanmark and shows
 documents with the same reader page.
 
-The interface is in English or Simplified Chinese. It follows the phone's
-language, or the Language choice in the settings sheet.
+The interface is in English, Simplified Chinese or Japanese. It follows the
+phone's language, or the Language choice in the settings sheet.
 
 Work in progress. On Google Play it is in a closed test and not yet public.
-The current version is 0.3.0. The changes in each version are in
+The current version is 0.4.0. The changes in each version are in
 [CHANGELOG.md](CHANGELOG.md).
 
 ## Try it (closed test)
@@ -34,7 +34,7 @@ through GitHub, that the file was built by this repository's "Release
 files" workflow from the tagged source. To check one with the GitHub CLI:
 
 ```sh
-gh attestation verify LeanMark-0.3.0.apk --repo abooodbah/leanmark-android
+gh attestation verify LeanMark-0.4.0.apk --repo abooodbah/leanmark-android
 ```
 
 This shows where a file was built. It is not code signing: Android checks

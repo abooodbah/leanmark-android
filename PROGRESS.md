@@ -217,10 +217,29 @@ Updated with every merge. The next session starts here.
   at 320 dp. The APK stays 2,687,638 bytes; the bundle goes from
   2,501,014 (main, run 49600818821) to 2,501,051 (run 49605620668).
   `mutations/version.json` has 4 entries; the PR gives the run.
+- Version 0.4.0 (versionCode 6): `CHANGELOG.md`, notes in
+  `docs/releases/v0.4.0.md`,
+  `fastlane/metadata/android/en-US/changelogs/6.txt`, and three README
+  lines on the interface languages, the current version and the
+  attestation example. `mutations/version.json` now breaks `0.4.0`.
+  Against v0.3.0 (draft #48, run 49607654802, attempts 1 and 2): APK
+  2,261,389 to 2,687,638 bytes; simple.md drawn less the empty app 388
+  and 398 to 390 and 407 ms; large.md drawn 3,119 and 3,065 to 3,228 and
+  3,383 ms (6.6% over the twelve rounds); total PSS after large.md
+  402,199 and 400,507 to 404,047 and 405,080 KB.
 
 ## In progress
 
-- 0.4.0, step 6: version 0.4.0 (versionCode 6) and the release.
+- The v0.4.0 tag, the release and its files, and the Play bundle run.
+  Version 0.4.0 is merged (PR #49, ec44765) but not tagged: this session
+  could not create the tag. `git push origin v0.4.0` failed with "error:
+  RPC failed; HTTP 403 curl 22 The requested URL returned error: 403",
+  and the REST call `POST repos/abooodbah/leanmark-android/git/tags` with
+  "Write access to this GitHub API path is not permitted through this
+  proxy. (HTTP 403)". So the GitHub release, the "Release files" run and
+  the "Play bundle" run are not done; both runs need the tag. The tag goes
+  on ec4476586f0694ade28e365238f0a09f3896777f, the merge of #49, not on a
+  later commit of main: see "Releasing 0.4.0" below.
 
 ## Plan for 0.4.0
 
@@ -336,27 +355,27 @@ library to the app, and keeps the app without permissions. KaTeX and
 highlight.js are files the reader page loads, not app libraries; their
 size is measured in step 2.
 
-## Releasing 0.3.0
+## Releasing 0.4.0
 
-How 0.3.0 was released. After the version bump is merged, from a clone of
-main at that commit:
+From a clone of main. The tag goes on the merge of the version bump
+(#49), whatever main has merged since:
 
 ```sh
-git tag -a v0.3.0 -F docs/releases/v0.3.0.md
-git push origin v0.3.0
-gh release create v0.3.0 --draft --title "LeanMark 0.3.0" --notes-file docs/releases/v0.3.0.md
-gh workflow run release.yml -f tag=v0.3.0
+git tag -a v0.4.0 -F docs/releases/v0.4.0.md ec4476586f0694ade28e365238f0a09f3896777f
+git push origin v0.4.0
+gh release create v0.4.0 --draft --title "LeanMark for Android 0.4.0" --notes-file docs/releases/v0.4.0.md
+gh workflow run release.yml -f tag=v0.4.0
 # When the run has attested and attached the files:
-gh release edit v0.3.0 --draft=false
-gh workflow run play-bundle.yml -f tag=v0.3.0
+gh release edit v0.4.0 --draft=false
+gh workflow run play-bundle.yml -f tag=v0.4.0
 ```
 
-The "Release files" run attests `LeanMark-0.3.0.apk` and
-`LeanMark-0.3.0.aab`, then attaches them with `LeanMark-0.3.0-debug.apk`,
-`empty-app.apk`, `LeanMark-0.3.0-phone-test-files.zip` and a `.sha256` for
+The "Release files" run attests `LeanMark-0.4.0.apk` and
+`LeanMark-0.4.0.aab`, then attaches them with `LeanMark-0.4.0-debug.apk`,
+`empty-app.apk`, `LeanMark-0.4.0-phone-test-files.zip` and a `.sha256` for
 each. Check a file with
-`gh attestation verify LeanMark-0.3.0.apk --repo abooodbah/leanmark-android`.
-The "Play bundle" run keeps `LeanMark-0.3.0-play.aab` and its `.sha256` as
+`gh attestation verify LeanMark-0.4.0.apk --repo abooodbah/leanmark-android`.
+The "Play bundle" run keeps `LeanMark-0.4.0-play.aab` and its `.sha256` as
 a workflow artifact for 7 days; nothing is uploaded to Google Play.
 
 ## Plan for 0.3.0
@@ -579,32 +598,41 @@ need a phone to verify, so they are not clear wins.
 
 ## Measured numbers
 
-0.3.0 against v0.2.0, from the budgets job on an API 34 emulator
-(SwiftShader, no GPU), release builds measured in turns, draft #36, run
-44330585001, attempts 1 and 2. Sizes from the build job of main at
-be4e78d (run 44336902352), the same code as 0.3.0 but the version.
+0.4.0 against v0.3.0, from the budgets job on an API 34 emulator
+(pixel_6 profile, SwiftShader, no GPU), release builds measured in turns
+with the order flipped every round, draft #48, run 49607654802, attempts
+1 and 2. The 0.4.0 side is d9c23b2, the code of 0.4.0 but the version.
+Sizes for 0.4.0 from the build job of #47's last run (49607611357), for
+0.3.0 from main at the time (run 47102066287).
 
-| Measure | 0.2.0 | 0.3.0 |
+| Measure | 0.3.0 | 0.4.0 |
 | --- | ---: | ---: |
-| Release APK, all ABIs (bytes) | 2,251,229 | 2,261,389 |
-| Release bundle (bytes) | 2,062,283 (0.2.0 release PR) | 2,075,505 |
-| What Play delivers to an arm64-v8a phone (bytes) | 1,612,006 installed, 1,294,807 download (0.2.0 release PR) | 1,625,706 installed, 1,305,743 download |
-| simple.md drawn minus the empty app's first frame (ms) | 172, 432 | 156, 412 |
-| large.md drawn after a cold start (ms) | 1,499, 2,715 | 1,736, 2,655 |
-| Total PSS after large.md, app and renderer (KB) | 389,605, 397,726 | 393,418, 399,873 |
-| WebView renderer PSS after large.md (KB) | 314,865, 322,732 | 315,960, 322,879 |
-| Janky frames over 10 swipes (software GPU) | 79.29%, 87.03% | 87.80%, 87.85% |
-| Theme switch on large.md, key to drawn (ms) | 5,804, 8,165 | 3,158, 4,388 |
-| Rotation on large.md (ms) | 153, 184 | 160, 215 |
+| Release APK, all ABIs (bytes) | 2,261,389 | 2,687,638 |
+| KaTeX's script, stylesheet and fonts in the APK (bytes) | none | 340,009 |
+| highlight.js in the APK (bytes) | none | 43,620 |
+| Release bundle (bytes) | 2,075,510 | 2,501,053 |
+| What Play delivers to an arm64-v8a phone (bytes) | 1,625,706 installed, 1,305,737 download | 2,036,823 installed, 1,709,989 download |
+| simple.md first frame after a cold start (ms, median of 18) | 738, 765 | 769, 765 |
+| simple.md drawn after a cold start (ms, median of 18) | 1,015, 1,022 | 1,017, 1,031 |
+| simple.md drawn minus the empty app's first frame (ms) | 388, 398 | 390, 407 |
+| large.md drawn after a cold start (ms, median of 6) | 3,119, 3,065 | 3,228, 3,383 |
+| Total PSS after large.md, app and renderer (KB, median of 6) | 402,199, 400,507 | 404,047, 405,080 |
+| WebView renderer PSS after large.md (KB, median of 6) | 326,438, 325,409 | 328,630, 329,438 |
+| Janky frames over 10 swipes (software GPU) | 93.22%, 92.66% | 93.79%, 92.13% |
+| Theme switch on large.md, key to drawn (ms, median of 5) | 5,700, 5,323 | 6,415, 5,460 |
+| Rotation on large.md (ms) | 235, 201 | 220, 232 |
 
-Start time, open time, rotation and jank move by more than these
-differences between runs of the same build on this emulator; see the PR
-bodies of #31, #32 and #34 for further samples. The phone budget needs a
-real phone.
+Over both attempts together, simple.md drawn was 1,020.5 ms for 0.3.0
+and 1,023.5 for 0.4.0 (36 starts each), and large.md drawn 3,065 and
+3,267 ms (12 rounds each, 6.6% more; see Known gaps). Start time, open
+time, rotation and jank move by more than these differences between runs
+of the same build on this emulator. The phone budget needs a real phone.
 
-Tests on main (be4e78d): 44 JVM tests, the desktop core's test program (9
-groups), 91 instrumented tests on API 34 (all pass), 91 on API 26 (83
-pass, 8 skipped because they need WebView 94 or Android 13), and 4 `WideLayoutTest` tests on the tablet emulator.
+Tests on main after #47 (a37c6b9): 49 JVM tests, the desktop core's test
+program, 127 instrumented tests on API 34 (all pass), 127 on API 26 (118
+pass, 9 skipped because they need WebView 94, Android 10 or Android
+13), and 4
+`WideLayoutTest` tests on the tablet emulator.
 
 ## Phone test
 
@@ -616,13 +644,13 @@ minutes.
 
 From the release page on GitHub, download onto the phone:
 
-- `LeanMark-0.3.0.apk`: the release build (minified), signed with the
+- `LeanMark-0.4.0.apk`: the release build (minified), signed with the
   release key. Use this one for timing.
-- `LeanMark-0.3.0-debug.apk`: the debug build, for comparison only. It is
+- `LeanMark-0.4.0-debug.apk`: the debug build, for comparison only. It is
   slower by design.
 - `empty-app.apk`: an app with one empty screen, for the start-time
   baseline with adb (it has no launcher icon).
-- `LeanMark-0.3.0-phone-test-files.zip`: the files below. Unzip it into
+- `LeanMark-0.4.0-phone-test-files.zip`: the files below. Unzip it into
   Downloads.
 
 Open the APK from the browser's downloads or the Files app and allow the
