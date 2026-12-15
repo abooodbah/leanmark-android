@@ -1,0 +1,66 @@
+[
+  {
+    "name": "Keep the given order in even rounds",
+    "suite": "script",
+    "script": "scripts/test-measure.sh",
+    "file": "scripts/measure.sh",
+    "old": " | tac; fi",
+    "new": "; fi"
+  },
+  {
+    "name": "Time the cold starts in the same order every round",
+    "suite": "script",
+    "script": "scripts/test-measure.sh",
+    "file": "scripts/measure.sh",
+    "old": "  mapfile -t ordered < <(order \"$round\")\n  for position in",
+    "new": "  mapfile -t ordered < <(order 1)\n  for position in"
+  },
+  {
+    "name": "Time large.md in the same order every round",
+    "suite": "script",
+    "script": "scripts/test-measure.sh",
+    "file": "scripts/measure.sh",
+    "old": "  mapfile -t ordered < <(order \"$round\")\n  for label in \"${ordered[@]}\"; do",
+    "new": "  mapfile -t ordered < <(order 1)\n  for label in \"${ordered[@]}\"; do"
+  },
+  {
+    "name": "Start large.md right after the install",
+    "suite": "script",
+    "script": "scripts/test-measure.sh",
+    "file": "scripts/measure.sh",
+    "old": "    open_document \"$SMALL\" \"$SMALL_TYPE\" >/dev/null # Warm-up after install.\n    fully_drawn 30 >/dev/null\n",
+    "new": ""
+  },
+  {
+    "name": "Count every start as timed first",
+    "suite": "script",
+    "script": "scripts/test-measure.sh",
+    "file": "scripts/measure.sh",
+    "old": "DRAWN_AT[\"$label|$position\"]",
+    "new": "DRAWN_AT[\"$label|0\"]"
+  },
+  {
+    "name": "Report no range",
+    "suite": "script",
+    "script": "scripts/test-measure.sh",
+    "file": "scripts/measure.sh",
+    "old": "  echo \"$(head -n 1 <<<\"$values\") to $(tail -n 1 <<<\"$values\")\"",
+    "new": "  echo NA"
+  },
+  {
+    "name": "Use an odd number of rounds",
+    "suite": "script",
+    "script": "scripts/test-measure.sh",
+    "file": "scripts/measure.sh",
+    "old": "ROUNDS=${ROUNDS:-6}\nSTARTS_PER_ROUND",
+    "new": "ROUNDS=${ROUNDS:-5}\nSTARTS_PER_ROUND"
+  },
+  {
+    "name": "Use an odd number of large.md rounds",
+    "suite": "script",
+    "script": "scripts/test-measure.sh",
+    "file": "scripts/measure.sh",
+    "old": "LARGE_ROUNDS=${LARGE_ROUNDS:-6}",
+    "new": "LARGE_ROUNDS=${LARGE_ROUNDS:-3}"
+  }
+]
