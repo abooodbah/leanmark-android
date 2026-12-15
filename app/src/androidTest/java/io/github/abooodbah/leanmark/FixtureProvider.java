@@ -38,11 +38,13 @@ public final class FixtureProvider extends ContentProvider {
     public static final long MATH_LONG_BYTES = 32L * 1024;
 
     /**
-     * About 768 KiB of code in one block: more than Android's clipboard takes
-     * in one clip (the 1 MB binder buffer holds about 500,000 characters),
-     * and less than the page's own limit of 2,000,000 characters.
+     * About 1.5 MiB of code in one block: more than Android's clipboard takes
+     * in one clip, and less than the page's own limit of 2,000,000
+     * characters. The 1 MB binder buffer holds about 500,000 characters
+     * where Android 8 sends a clip as UTF-16, and about twice that in ASCII
+     * where newer Android sends it as UTF-8: API 34 took a 768 KiB clip.
      */
-    public static final long CODE_BLOCK_BYTES = 768L * 1024;
+    public static final long CODE_BLOCK_BYTES = 1536L * 1024;
 
     /** Well past the 32 MiB limit, so a reader that stops at the limit visibly stops early. */
     public static final long HUGE_BYTES = 40L * 1024 * 1024;
