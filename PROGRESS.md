@@ -258,7 +258,8 @@ Updated with every merge. The next session starts here.
   Version 0.4.0 is merged (PR #49, ec44765) but not tagged: this session
   could not create the tag. `git push origin v0.4.0` failed with "error:
   RPC failed; HTTP 403 curl 22 The requested URL returned error: 403",
-  and the REST call `POST repos/abooodbah/leanmark-android/git/tags` with
+  then "send-pack: unexpected disconnect while reading sideband packet"
+  and "fatal: the remote end hung up unexpectedly", and the REST call `POST repos/abooodbah/leanmark-android/git/tags` with
   "Write access to this GitHub API path is not permitted through this
   proxy. (HTTP 403)". So the GitHub release, the "Release files" run and
   the "Play bundle" run are not done; both runs need the tag. The tag goes
@@ -381,18 +382,34 @@ size is measured in step 2.
 
 ## Releasing 0.4.0
 
-From a clone of main. The tag goes on the merge of the version bump
-(#49), whatever main has merged since:
+From a clone of main on the maintainer's computer, in this order: the
+tag, the draft release, the "Release files" run, publishing the release,
+the "Play bundle" run, then merging #53. The tag goes on the merge of the
+version bump (#49), ec4476586f0694ade28e365238f0a09f3896777f, whatever main
+has merged since. `--cleanup=verbatim` keeps the notes' first line, which
+starts with `#`; without it, git drops that line from the tag message, as
+it did for v0.3.0.
 
 ```sh
-git tag -a v0.4.0 -F docs/releases/v0.4.0.md ec4476586f0694ade28e365238f0a09f3896777f
+git tag -a --cleanup=verbatim v0.4.0 -F docs/releases/v0.4.0.md ec4476586f0694ade28e365238f0a09f3896777f
 git push origin v0.4.0
 gh release create v0.4.0 --draft --title "LeanMark for Android 0.4.0" --notes-file docs/releases/v0.4.0.md
 gh workflow run release.yml -f tag=v0.4.0
 # When the run has attested and attached the files:
 gh release edit v0.4.0 --draft=false
 gh workflow run play-bundle.yml -f tag=v0.4.0
+# When the release is public: the README and site for 0.4.0.
+gh pr merge 53 --merge \
+  --subject "Bring the README, site and screenshots up to date with 0.4.0 (#53)" \
+  --body "The README and the site describe 0.4.0."
 ```
+
+#53 waits for the release because `pages.yml` deploys `site/` from main,
+so merging it puts the 0.4.0 features on the public page. The README on
+main already names 0.4.0 since #49. The `--subject` and `--body` keep the
+merge commit in the same form as the others, without the pull request's
+description. #53 moves itself from In progress to Done in this file.
+After it, the tag item under In progress can go.
 
 The "Release files" run attests `LeanMark-0.4.0.apk` and
 `LeanMark-0.4.0.aab`, then attaches them with `LeanMark-0.4.0-debug.apk`,
@@ -556,11 +573,21 @@ need a phone to verify, so they are not clear wins.
   interface, and text inside Mermaid diagrams, the store texts, the
   fastlane texts and the site are English.
 - The per-app language test needs Android 13, so it runs on API 34 only.
-- NightModeTest checks that the new colours show in less than half the
-  time the diagrams take to be drawn again. On API 34 it missed by a few
-  milliseconds twice with no change to that code (281 against 558 ms in
-  run 49543189744, 312 against 560 ms in run 49597225258), and passed on
-  the next run.
+- `NightModeTest.theNewColoursAreOnScreenBeforeTheDiagramsAreDrawnAgain`
+  checks that the new colours show in less than half the time the
+  diagrams take to be drawn again. The test came with PR #28 and was
+  already in v0.3.0. On the API 34 emulator it failed three times on
+  timing alone, with no change to that code, and passed on the next run:
+  - 281 against 558 ms, PR #42:
+    https://github.com/abooodbah/leanmark-android/actions/runs/49543189744/job/152537499235
+  - 312 against 560 ms, PR #44:
+    https://github.com/abooodbah/leanmark-android/actions/runs/49597225258/job/152730389516
+  - 312 against 586 ms, PR #53:
+    https://github.com/abooodbah/leanmark-android/actions/runs/49639288384/job/152881460711
+
+  The limit stays as it is for 0.4.0, and a timing failure of this test
+  is run again. A fix that keeps what the test checks can come after the
+  release.
 
 - On a phone held upright the three text widths look the same: the screen
   is narrower than the 720 px column. They differ in landscape, on tablets
