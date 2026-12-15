@@ -84,6 +84,15 @@ class CodeCopyTest {
         }
     }
 
+    @Test
+    fun theRefusalIsInJapaneseToo() {
+        Reader.context.getSharedPreferences("reader", 0).edit().putString("language", "ja").commit()
+        Reader.open("code-long-block.md").use { scenario ->
+            Reader.waitForDocument(scenario, timeoutMs = 90_000)
+            expectRefusedCopy(scenario, "LeanMark はクリップボードにコピーできませんでした。")
+        }
+    }
+
     /** The desktop's words for copy.failed, shown as the status; the button never says "Copied". */
     private fun expectRefusedCopy(scenario: ActivityScenario<MainActivity>, message: String) {
         emptyClipboard(scenario)

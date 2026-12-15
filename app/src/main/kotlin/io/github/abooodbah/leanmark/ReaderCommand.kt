@@ -20,7 +20,7 @@ sealed interface ReaderCommand {
     /** The settings sheet was opened or closed (android-host.js). */
     data class Settings(val open: Boolean) : ReaderCommand
 
-    /** The language chosen in the settings sheet, from desktop 0.8.0: "system", "en" or "zh-CN". */
+    /** The language chosen in the settings sheet, from desktop 0.8.0 and 0.9.0: "system", "en", "zh-CN" or "ja". */
     data class Language(val value: String) : ReaderCommand
 
     /** The "On this page" sheet was opened or closed (android-host.js). */
