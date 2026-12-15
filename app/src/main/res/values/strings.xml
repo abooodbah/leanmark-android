@@ -15,6 +15,7 @@
     <string name="open_before_copying">Open a document before copying.</string>
     <string name="changed_copy_again">The file changed since LeanMark opened it, so it was reloaded. Copy again to get the current text.</string>
     <string name="section_too_large">That section is too large to copy.</string>
+    <string name="copy_failed">LeanMark could not copy to the clipboard.</string>
     <string name="link_scheme_blocked">That link scheme is blocked for safety.</string>
     <string name="link_other_files">LeanMark can\'t follow links to other files on Android. Open that file from your file manager.</string>
 

@@ -9,6 +9,9 @@ sealed interface ReaderCommand {
     data class Zoom(val direction: Int) : ReaderCommand
     data class OpenLink(val href: String) : ReaderCommand
     data class CopySource(val requestId: Long, val headingIndex: Long, val headingCount: Long) : ReaderCommand
+
+    /** A code block's text from its copy button, from desktop 0.12.0. */
+    data class CopyText(val requestId: Long, val text: String) : ReaderCommand
     data class Viewer(val open: Boolean) : ReaderCommand
 
     /** Text width from desktop 0.6.0: "narrow", "wide" or "full". */
@@ -64,6 +67,7 @@ sealed interface ReaderCommand {
                 "open-link", "open-link-tab" ->
                     if (rest.isEmpty() || rest.length > MAX_LINK) null else OpenLink(rest)
                 "copy-source" -> parseCopy(rest)
+                "copy-text" -> parseCopyText(rest)
                 "render" -> if (rest == "ready" || rest == "diagrams") Rendered(rest) else null
                 "timing" -> parseTiming(rest)
                 else -> null
@@ -106,10 +110,22 @@ sealed interface ReaderCommand {
             return Timing(name, milliseconds)
         }
 
+        // requestId|text. The text is the rest of the message, bars included.
+        // The page sends at most 2,000,000 characters; a clip Android's
+        // clipboard refuses is reported by the copy, not here.
+        private fun parseCopyText(arguments: String): ReaderCommand? {
+            val bar = arguments.indexOf('|')
+            if (bar < 0) return null
+            val requestId = requestId(arguments.substring(0, bar)) ?: return null
+            return CopyText(requestId, arguments.substring(bar + 1))
+        }
+
+        private fun requestId(text: String): Long? = text.toLongOrNull()?.takeIf { it in 0..4_294_967_295L }
+
         private fun parseCopy(arguments: String): ReaderCommand? {
             val fields = arguments.split('|')
             if (fields.size != 4) return null
-            val requestId = fields[0].toLongOrNull()?.takeIf { it in 0..4_294_967_295L } ?: return null
+            val requestId = requestId(fields[0]) ?: return null
             val headingIndex = fields[2].toLongOrNull()?.takeIf { it in -1..Int.MAX_VALUE.toLong() } ?: return null
             val headingCount = fields[3].toLongOrNull()?.takeIf { it in 0..Int.MAX_VALUE.toLong() } ?: return null
             return CopySource(requestId, headingIndex, headingCount)
