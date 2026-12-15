@@ -5,9 +5,11 @@ that should notice, records the first failing test, and restores the file.
     python3 scripts/mutations.py mutations/reader.json device   # needs an emulator
 
 Each entry names a file, an exact text to replace (it must occur once), the
-replacement, and which suite should catch it: "jvm", "device", or "core",
-the desktop's core tests in native-tests/ built against the shipped copy of
-the core, as CI runs them. An entry may also name test classes ("tests":
+replacement, and which suite should catch it: "jvm", "device", "core", the
+desktop's core tests in native-tests/ built against the shipped copy of the
+core, as CI runs them, or "script", a shell test named by the entry
+("script": "scripts/test-measure.sh") whose failures are its "FAIL: " lines.
+An entry may also name test classes ("tests":
 ["ThemeTest"]) to run only those, which keeps device runs short. The result
 is a Markdown table on standard output."""
 
@@ -42,6 +44,16 @@ def core_failures():
     return failed
 
 
+def script_failures(script):
+    """Runs a shell test; its failed checks, or its exit status."""
+    run = subprocess.run(["bash", script], cwd=ROOT, capture_output=True, text=True)
+    name = pathlib.Path(script).name
+    failed = [f"{name}: {line[6:]}" for line in (run.stdout + run.stderr).splitlines() if line.startswith("FAIL: ")]
+    if not failed and run.returncode != 0:
+        failed = [f"({name} exited with {run.returncode})"]
+    return failed
+
+
 def failures(results):
     found = []
     for path in sorted((ROOT / results).rglob("TEST-*.xml")):
@@ -65,10 +77,10 @@ def main():
         if original.count(entry["old"]) != 1:
             print(f"| {entry['name']} | {entry['file']} | pattern not found once | - |", flush=True)
             continue
-        if wanted == "core":
+        if wanted in ("core", "script"):
             path.write_text(original.replace(entry["old"], entry["new"]))
             try:
-                failed = core_failures()
+                failed = core_failures() if wanted == "core" else script_failures(entry["script"])
             finally:
                 path.write_text(original)
             first = failed[0] if failed else "NOT CAUGHT"

@@ -173,6 +173,16 @@ Updated with every merge. The next session starts here.
   most likely because newer Android sends a clip's text as UTF-8. APK
   +148 bytes, bundle +810 (run 49558658908). Mutations run 49558641298,
   10 of 10 caught.
+- Budgets in alternating order (PR #45): `scripts/measure.sh` times the
+  builds in turns and flips their order every round, so neither is
+  always timed after the other. simple.md gets six rounds of a warm-up
+  start and three timed starts per build (18 starts, was 9); large.md
+  gets six rounds in which each build is installed, started once with
+  simple.md and then measured on large.md (was three starts in a row per
+  build, the first right after the install). The table adds each build's
+  lowest and highest drawn times and simple.md's medians when timed
+  first and when timed second. `scripts/test-measure.sh` checks the
+  order with a stand-in adb in the build job.
 
 ## In progress
 
@@ -519,8 +529,9 @@ need a phone to verify, so they are not clear wins.
   11% down and 4% down in the other four. The time that moves is the
   wait for the WebView's visual state callback after the document is
   sent; the page's own time from the document to the screen was the same
-  (741 and 757 ms in run 49543189744). The branch is always measured
-  second in each round. The phone test below is the check.
+  (741 and 757 ms in run 49543189744). Before PR #45 the branch was
+  always measured second in each round; PR #45 flips the order every
+  round. The phone test below is the check.
 - For scale: PR #43 does not change opening a file and ships the same
   reader on both sides, and its budgets run (49558658908) still measured
   simple.md drawn 919 to 1,019 ms and large.md 1,968 to 3,006 ms, with
