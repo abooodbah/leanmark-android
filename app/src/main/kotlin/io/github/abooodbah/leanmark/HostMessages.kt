@@ -10,10 +10,14 @@ object HostMessages {
     // shows one document per window, so there are no tabs. The saved zoom and
     // text width come with it, before the first document, as on the desktop.
     // The language setting and the phone's language show the Language group
-    // in the settings sheet, as the Windows host does (desktop 0.8.0).
-    fun host(zoomPercent: Int, width: String, language: String, systemLanguage: String) =
+    // in the settings sheet, as the Windows host does (desktop 0.8.0). The
+    // version is shown at the end of the sheet (desktop 0.10.0); there is no
+    // updateCheck, since the app has no network access and Google Play
+    // updates it, so the page keeps its Updates group hidden.
+    fun host(zoomPercent: Int, width: String, language: String, systemLanguage: String, version: String) =
         """{"type":"host","copySource":true,"copyText":true,"tabs":false,"zoom":$zoomPercent,"width":${Json.quote(width)},""" +
-            """"language":${Json.quote(language)},"systemLanguage":${Json.quote(systemLanguage)}}"""
+            """"language":${Json.quote(language)},"systemLanguage":${Json.quote(systemLanguage)},""" +
+            """"version":${Json.quote(version)}}"""
 
     fun empty(theme: String) = """{"type":"empty","theme":${Json.quote(theme)}}"""
 

@@ -493,7 +493,7 @@ class MainActivity : Activity() {
             ReaderCommand.Ready -> {
                 readerReady = true
                 phase("reader ready")
-                send(HostMessages.host((zoom * 100).roundToInt(), width, language, systemLanguage()))
+                send(HostMessages.host((zoom * 100).roundToInt(), width, language, systemLanguage(), BuildConfig.VERSION_NAME))
                 sendCurrentView()
             }
             ReaderCommand.OpenFile -> pickDocument()
