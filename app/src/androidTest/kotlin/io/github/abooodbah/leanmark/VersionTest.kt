@@ -44,7 +44,7 @@ class VersionTest {
             scenario.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }
         }
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-            Reader.waitFor(scenario, "!document.getElementById('statePane').hidden")
+            Reader.waitForStartPage(scenario)
             openSheet(scenario)
             assertEquals("LeanMark ${versionName()}", shownVersion(scenario))
         }
