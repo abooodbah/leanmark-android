@@ -136,10 +136,27 @@ Updated with every merge. The next session starts here.
   44404747771.
 - After 0.3.0: the Play description (PR #39) and the README, site and
   screenshots (PR #40).
+- 0.4.0 plan (PR #41), below.
+- Reader files and core from desktop v0.12.0 (PR #42, 00a78ec), with
+  `scripts/update-reader-assets.sh`, which now also copies KaTeX 0.19.1
+  (script, stylesheet, 20 woff2 fonts) and highlight.js 11.12.0 from a
+  desktop checkout with `npm ci --ignore-scripts`, and the core's
+  `UpdateCheck.h` and `HostJson.h` for the desktop's core tests. Math is
+  typeset offline, callouts, footnotes, front matter and code colours
+  show as on the desktop, and the page loads KaTeX and highlight.js only
+  for a document that needs them. android-host.js keeps an in-page link's
+  inline target, such as a footnote reference, below the toolbar on
+  WebView 69, which left the offset out. APK 2,261,389 to 2,686,342 bytes
+  (+424,953), of which KaTeX is 340,009; bundle 2,075,510 to 2,499,402;
+  an arm64 phone installs 1,625,706 to 2,034,659 bytes and downloads
+  1,305,737 to 1,708,645 (runs 47102066287 and 49531458147). Total PSS
+  after large.md 1.6% and 3.6% higher in two budgets runs (49531458147,
+  49532017251). Tests: `MathTest` (5), `CalloutFootnoteTest` (5),
+  `CodeColourTest` (4), two more in `ReaderAssetsTest`.
 
 ## In progress
 
-- 0.4.0, step 1: this plan (below).
+- 0.4.0, step 3: code blocks copied through the app.
 
 ## Plan for 0.4.0
 
@@ -451,7 +468,14 @@ need a phone to verify, so they are not clear wins.
   411,128 bytes; most of the rest is md4c and its entity table.
 - The emulator has no GPU, so start time and jank from CI are not the
   budget check, and in some runs the scrolling measure did not register
-  frames at all.
+  frames at all. Cold starts of simple.md on the API 34 emulator fall in
+  two groups, about 900 and about 1,550 ms, for main and branch alike, so
+  a median of 9 can move by 500 ms between runs of the same code (PR #42).
+- Front matter has no emulator test: no desktop fixture has it. The
+  desktop core's `TestFrontMatter`, run in CI on the shipped core, covers
+  it.
+- highlight.js's common build has no PowerShell, so PowerShell blocks stay
+  plain, as on the desktop.
 
 ## Measured numbers
 
