@@ -130,6 +130,11 @@ class PhoneLayoutTest {
           for (var node = element; node && node.nodeType === 1; node = node.parentNode) {
             var style = getComputedStyle(node);
             if (style.display === 'none' || style.visibility === 'hidden') return false;
+            // A 1 px box that hides what overflows it holds text for screen
+            // readers only, such as the MathML that KaTeX puts next to a
+            // formula; the formula on screen is checked on its own.
+            var area = node.getBoundingClientRect();
+            if (area.width <= 1 && area.height <= 1 && /hidden|clip/.test(style.overflowX)) return false;
           }
           return true;
         }
