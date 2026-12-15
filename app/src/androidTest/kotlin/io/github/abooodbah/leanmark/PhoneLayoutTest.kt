@@ -90,6 +90,8 @@ class PhoneLayoutTest {
         Reader.waitForDocument(scenario)
         Reader.js(scenario, "document.getElementById('settingsButton').click()")
         Reader.waitFor(scenario, "!document.getElementById('settingsPanel').hidden")
+        // The version line is part of the sheet (desktop 0.10.0).
+        Reader.waitFor(scenario, "!document.getElementById('settingsVersion').hidden", timeoutMs = 5_000)
         assertEquals("", Reader.js(scenario, textProblems("document.getElementById('settingsPanel')")))
     }
 

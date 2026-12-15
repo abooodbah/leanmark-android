@@ -64,7 +64,7 @@ class InterfaceLanguageTest {
 
     @Test
     fun theHostMessageNamesTheSettingAndThePhonesLanguage() {
-        val host = JSONObject(HostMessages.host(125, "wide", "zh-CN", "en"))
+        val host = JSONObject(HostMessages.host(125, "wide", "zh-CN", "en", "0.4.0"))
         assertEquals("zh-CN", host.getString("language"))
         assertEquals("en", host.getString("systemLanguage"))
         assertEquals(125, host.getInt("zoom"))
