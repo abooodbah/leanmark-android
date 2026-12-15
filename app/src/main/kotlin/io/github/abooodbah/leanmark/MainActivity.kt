@@ -528,6 +528,7 @@ class MainActivity : Activity() {
             }
             is ReaderCommand.OpenLink -> followLink(command.href)
             is ReaderCommand.CopySource -> copySource(command)
+            is ReaderCommand.CopyText -> copyText(command)
             is ReaderCommand.Viewer -> setViewerOpen(command.open)
             is ReaderCommand.Rendered -> if (awaitingFirstRender && !loading) reportDrawn()
             is ReaderCommand.Timing -> {
@@ -665,7 +666,7 @@ class MainActivity : Activity() {
             }
             main.post {
                 if (isDestroyed) return@post
-                val copied = text?.let(::putOnClipboard) ?: false
+                val copied = text?.let { putOnClipboard("Markdown", it) } ?: false
                 send(HostMessages.copied(command.requestId, copied))
                 when {
                     stale -> {
@@ -679,9 +680,18 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun putOnClipboard(text: String): Boolean = try {
+    // A code block's own text, from the page. A copy the clipboard refuses
+    // says so with the desktop's words for copy.failed; the button then does
+    // not say "Copied".
+    private fun copyText(command: ReaderCommand.CopyText) {
+        val copied = putOnClipboard("Code", command.text)
+        send(HostMessages.copied(command.requestId, copied))
+        if (!copied) send(HostMessages.status(strings.getString(R.string.copy_failed), "error"))
+    }
+
+    private fun putOnClipboard(label: String, text: String): Boolean = try {
         val clipboard = getSystemService(ClipboardManager::class.java)
-        clipboard.setPrimaryClip(ClipData.newPlainText("Markdown", text))
+        clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
         true
     } catch (error: RuntimeException) {
         // A clip larger than the binder limit is refused with an exception.

@@ -137,30 +137,43 @@ Updated with every merge. The next session starts here.
 - After 0.3.0: the Play description (PR #39) and the README, site and
   screenshots (PR #40).
 - 0.4.0 plan (PR #41), below.
-- Reader files and core from desktop v0.12.0 (PR #42, 00a78ec), with
-  `scripts/update-reader-assets.sh`, which now also copies KaTeX 0.19.1
-  (script, stylesheet, 20 woff2 fonts) and highlight.js 11.12.0 from a
-  desktop checkout with `npm ci --ignore-scripts`, and the core's
-  `UpdateCheck.h` and `HostJson.h` for the desktop's core tests. Math is
-  typeset offline, callouts, footnotes, front matter and code colours
-  show as on the desktop, and the page loads KaTeX and highlight.js only
-  for a document that needs them. android-host.js keeps an in-page link's
-  inline target, such as a footnote reference, below the toolbar on
-  WebView 69, which left the offset out. APK 2,261,389 to 2,686,770 bytes
-  (+425,381), of which KaTeX is 340,009; bundle 2,075,510 to 2,499,832;
-  an arm64 phone installs 1,625,706 to 2,035,087 bytes and downloads
-  1,305,737 to 1,709,152 (main run 47102066287, branch run 49537505741).
-  Total PSS after large.md 3.6%, 1.6%, 0.6% and 5.0% higher in four
-  budgets runs (49531458147, 49532017251, 49537505741, 49543189744).
-  Tests: `MathTest` (5),
+- Reader files and core from desktop v0.12.0 (PR #42, merged as d5ee01d;
+  desktop 00a78ec), with `scripts/update-reader-assets.sh`, which now
+  also copies KaTeX 0.19.1 (script, stylesheet, 20 woff2 fonts) and
+  highlight.js 11.12.0 from a desktop checkout with `npm ci
+  --ignore-scripts`, and the core's `UpdateCheck.h` and `HostJson.h` for
+  the desktop's core tests. Math is typeset offline, callouts,
+  footnotes, front matter and code colours show as on the desktop, and
+  the page loads KaTeX and highlight.js only for a document that needs
+  them. android-host.js keeps an in-page link's inline target, such as a
+  footnote reference, below the toolbar on WebView 69, which left the
+  offset out. APK 2,261,389 to 2,686,770 bytes (+425,381), of which
+  KaTeX is 340,009; bundle 2,075,510 to 2,499,832; an arm64 phone
+  installs 1,625,706 to 2,035,087 bytes and downloads 1,305,737 to
+  1,709,162 (main run 47102066287, branch run 49551564892). Total PSS
+  after large.md 3.6%, 1.6%, 0.6%, 5.0% and 4.7% higher and 4.5% lower
+  in six budgets runs (49531458147, 49532017251, 49537505741,
+  49543189744, 49547756491, 49551564892). Tests: `MathTest` (5),
   `CalloutFootnoteTest` (5), `CodeColourTest` (4), two more in
-  `ReaderAssetsTest`. `scripts/mutations.py` gained a `core` suite, the
+  `ReaderAssetsTest`; CI run 49551564892, mutations run 49551548221 (14
+  of 14 caught). `scripts/mutations.py` gained a `core` suite, the
   desktop's core tests built against the shipped core, for lines only
   those tests reach, such as the md4c change for footnotes.
+- Code blocks copied through the app (PR #43): the host message offers
+  `copyText`, and the app puts a block's text on the clipboard with the
+  label "Code" and answers the page. A clip the clipboard refuses shows
+  "LeanMark could not copy to the clipboard.", the desktop's
+  `copy.failed`, with its Chinese. `CodeCopyTest` (4) taps a block and
+  its button on code.md and on large.md after scrolling and rotating,
+  and copies a 1.5 MiB block that the clipboard refuses, in English and
+  Chinese. The block had to grow from 768 KiB: API 34 took that clip,
+  most likely because newer Android sends a clip's text as UTF-8. APK
+  +148 bytes, bundle +810 (run 49558658908). Mutations run 49558641298,
+  10 of 10 caught.
 
 ## In progress
 
-- 0.4.0, step 3: code blocks copied through the app.
+- 0.4.0, step 4: Japanese interface.
 
 ## Plan for 0.4.0
 
@@ -480,30 +493,35 @@ need a phone to verify, so they are not clear wins.
   it.
 - highlight.js's common build has no PowerShell, so PowerShell blocks stay
   plain, as on the desktop.
-- large.md (1 MiB, 99 coloured blocks) is drawn later in two of four
-  budgets runs of PR #42 and earlier in one: medians of 3 went 1,953 to
-  2,458, 3,171 to 3,086, 3,258 to 3,918 and 3,376 to 2,813 ms. The
-  page's own render step was 5%, 7% and 15% longer in the first three
-  runs and 6% shorter in the fourth. The same reader in headless Chrome
-  on a desktop CPU, unthrottled, opening large.md with highlight.js
-  served and then refused (two rounds of five, medians): colouring takes
-  35 to 50 ms of script, and the renderer spends 60 to 200 ms more
-  outside script, where style, layout and paint are counted. Callouts,
+- large.md (1 MiB, 99 coloured blocks) after a cold start, six budgets
+  runs of PR #42: medians of 3 went 1,953 to 2,458, 3,171 to 3,086,
+  3,258 to 3,918, 3,376 to 2,813, 2,540 to 1,511 and 3,300 to 3,368 ms;
+  over the 18 rounds 3,163 ms for main and 2,996 for the branch. The
+  page's own render step was 5%, 7%, 15% and 2% longer in four runs and
+  6% and 1% shorter in two. The same reader in headless Chrome on a
+  desktop CPU, unthrottled, opening large.md with highlight.js served
+  and then refused (two rounds of five, medians): colouring takes 35 to
+  50 ms of script, and the renderer spends 60 to 200 ms more outside
+  script, where style, layout and paint are counted. Callouts,
   footnotes, code blocks and math take about 10 ms of script. When that
   work lands before the first frame, the document is drawn later. It is
   in the desktop's reader.js, which the app ships unchanged.
 - simple.md drawn after a cold start falls into a fast and a slow group
-  on the API 34 emulator, for main and branch alike. Over the four
-  budgets runs of PR #42 (36 starts each), the fast group's median was
-  1,014 ms for main and 996 for the branch, the slow group's 2,086 and
-  1,897, but the branch fell into the slow group 16 times against main's
-  9, so the median of 9 moved from 936 to 1,496 and from 1,047 to 1,798
-  ms in two runs. The time that moves is the wait for the WebView's
-  visual state callback after the document is sent; the page's own time
-  from the document to the screen was the same (741 and 757 ms in run
-  49543189744). simple.md loads neither KaTeX nor highlight.js. The
-  branch is always measured second in each round, so these runs do not
-  settle it. The phone test below is the check.
+  on the API 34 emulator, for main and branch alike. Over the six
+  budgets runs of PR #42 (54 starts each) the fast group's median was
+  1,023 ms for main and 1,026 for the branch, and the slow group's 1,840
+  and 1,829. The slow group took 16 of main's starts and 19 of the
+  branch's, 0 to 5 of 9 per run, so the median of 9 moved from 936 to
+  1,496 and from 1,047 to 1,798 ms in two runs, and by 2% up, 1% down,
+  11% down and 4% down in the other four. The time that moves is the
+  wait for the WebView's visual state callback after the document is
+  sent; the page's own time from the document to the screen was the same
+  (741 and 757 ms in run 49543189744). The branch is always measured
+  second in each round. The phone test below is the check.
+- For scale: PR #43 does not change opening a file and ships the same
+  reader on both sides, and its budgets run (49558658908) still measured
+  simple.md drawn 919 to 1,019 ms and large.md 1,968 to 3,006 ms, with
+  the page's own render step for large.md at 5,066 and 4,967 ms.
 
 ## Measured numbers
 

@@ -69,6 +69,8 @@ class JsonAndMessagesTest {
         val host = JSONObject(HostMessages.host(125, "wide", "system", "en"))
         assertEquals("host", host.getString("type"))
         assertTrue(host.getBoolean("copySource"))
+        // The app writes the clipboard for code blocks too (desktop 0.12.0).
+        assertTrue(host.optBoolean("copyText"))
         assertFalse(host.getBoolean("tabs"))
         assertEquals(125, host.getInt("zoom"))
         assertEquals("wide", host.getString("width"))
