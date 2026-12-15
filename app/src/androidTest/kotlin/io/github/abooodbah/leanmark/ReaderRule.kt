@@ -73,6 +73,14 @@ object Reader {
     fun waitForError(scenario: ActivityScenario<MainActivity>) =
         waitFor(scenario, "$RENDERED && !document.getElementById('statePane').hidden")
 
+    /**
+     * The start page, once reader.js has shown it. reader.html shows the
+     * state pane before the deferred reader.js runs, so the pane alone does
+     * not mean the page's buttons work or its text is translated yet.
+     */
+    fun waitForStartPage(scenario: ActivityScenario<MainActivity>) =
+        waitFor(scenario, "$RENDERED && !document.getElementById('statePane').hidden")
+
     fun text(scenario: ActivityScenario<MainActivity>, selector: String): String? =
         js(scenario, "(function(){var n=document.querySelector(${Json.quote(selector)});return n?n.textContent:null})()")
             as? String

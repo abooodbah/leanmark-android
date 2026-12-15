@@ -82,7 +82,7 @@ class PhoneLayoutTest {
 
     private fun startPageFits(language: String) =
         inLanguage(language, { ActivityScenario.launch(MainActivity::class.java) }) { scenario ->
-            Reader.waitFor(scenario, "!document.getElementById('statePane').hidden")
+            Reader.waitForStartPage(scenario)
             assertEquals("", Reader.js(scenario, textProblems("document.body")))
         }
 
