@@ -247,7 +247,8 @@ Updated with every merge. The next session starts here.
   Version 0.4.0 is merged (PR #49, ec44765) but not tagged: this session
   could not create the tag. `git push origin v0.4.0` failed with "error:
   RPC failed; HTTP 403 curl 22 The requested URL returned error: 403",
-  and the REST call `POST repos/abooodbah/leanmark-android/git/tags` with
+  then "send-pack: unexpected disconnect while reading sideband packet"
+  and "fatal: the remote end hung up unexpectedly", and the REST call `POST repos/abooodbah/leanmark-android/git/tags` with
   "Write access to this GitHub API path is not permitted through this
   proxy. (HTTP 403)". So the GitHub release, the "Release files" run and
   the "Play bundle" run are not done; both runs need the tag. The tag goes
@@ -375,18 +376,34 @@ size is measured in step 2.
 
 ## Releasing 0.4.0
 
-From a clone of main. The tag goes on the merge of the version bump
-(#49), whatever main has merged since:
+From a clone of main on the maintainer's computer, in this order: the
+tag, the draft release, the "Release files" run, publishing the release,
+the "Play bundle" run, then merging #53. The tag goes on the merge of the
+version bump (#49), ec4476586f0694ade28e365238f0a09f3896777f, whatever main
+has merged since. `--cleanup=verbatim` keeps the notes' first line, which
+starts with `#`; without it, git drops that line from the tag message, as
+it did for v0.3.0.
 
 ```sh
-git tag -a v0.4.0 -F docs/releases/v0.4.0.md ec4476586f0694ade28e365238f0a09f3896777f
+git tag -a --cleanup=verbatim v0.4.0 -F docs/releases/v0.4.0.md ec4476586f0694ade28e365238f0a09f3896777f
 git push origin v0.4.0
 gh release create v0.4.0 --draft --title "LeanMark for Android 0.4.0" --notes-file docs/releases/v0.4.0.md
 gh workflow run release.yml -f tag=v0.4.0
 # When the run has attested and attached the files:
 gh release edit v0.4.0 --draft=false
 gh workflow run play-bundle.yml -f tag=v0.4.0
+# When the release is public: the README and site for 0.4.0.
+gh pr merge 53 --merge \
+  --subject "Bring the README, site and screenshots up to date with 0.4.0 (#53)" \
+  --body "The README and the site describe 0.4.0."
 ```
+
+#53 waits for the release because `pages.yml` deploys `site/` from main,
+so merging it puts the 0.4.0 features on the public page. The README on
+main already names 0.4.0 since #49. The `--subject` and `--body` keep the
+merge commit in the same form as the others, without the pull request's
+description. #53 moves itself from In progress to Done in this file.
+After it, the tag item under In progress can go.
 
 The "Release files" run attests `LeanMark-0.4.0.apk` and
 `LeanMark-0.4.0.aab`, then attaches them with `LeanMark-0.4.0-debug.apk`,
