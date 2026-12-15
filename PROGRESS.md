@@ -230,6 +230,9 @@ Updated with every merge. The next session starts here.
 - The `screenshots` CI job also runs for head branches whose names
   contain `-store-` (PR #50), so work branches with a fixed prefix can
   take the store screenshots. Branches that start with `store` still do.
+- The 0.4.0 release commit (ec44765) measured against v0.3.0 once more
+  after the merge, draft #51, run 49620065140: cold start, sizes, the math
+  files' share, PSS and jank under "Measured numbers".
 
 ## In progress
 
@@ -630,6 +633,34 @@ and 1,023.5 for 0.4.0 (36 starts each), and large.md drawn 3,065 and
 3,267 ms (12 rounds each, 6.6% more; see Known gaps). Start time, open
 time, rotation and jank move by more than these differences between runs
 of the same build on this emulator. The phone budget needs a real phone.
+
+After the version bump, the release commit itself (ec44765, the one to be
+tagged v0.4.0) against v0.3.0, in one more run on one runner: draft #51,
+run 49620065140. The tag could not be created from this session, so the
+head was that commit on a branch. This runner was slower: the empty app
+took 744 ms to its first frame. Sizes for 0.4.0 from that run's build
+job, for 0.3.0 from main run 47102066287.
+
+| Measure | 0.3.0 | 0.4.0 (ec44765) |
+| --- | ---: | ---: |
+| Release APK, all ABIs (bytes) | 2,261,389 | 2,687,638 |
+| Release bundle (bytes) | 2,075,510 | 2,501,051 |
+| arm64-v8a phone, installed (bytes) | 1,625,706 | 2,036,823 |
+| arm64-v8a phone, download (bytes) | 1,305,737 | 1,710,005 |
+| KaTeX's script, stylesheet and fonts (bytes) | none | 340,009 |
+| simple.md first frame after a cold start (ms, median of 18) | 957 | 922 |
+| simple.md drawn after a cold start (ms, median of 18) | 1,327 | 1,328 |
+| simple.md drawn minus the empty app's first frame (ms) | 583 | 584 |
+| large.md drawn after a cold start (ms, median of 6) | 3,510 | 3,395 |
+| Total PSS after large.md, app and renderer (KB, median of 6) | 404,231 | 404,283 |
+| Janky frames over 10 swipes (software GPU) | 96.10% | 93.83% |
+| Theme switch on large.md, key to drawn (ms, median of 5) | 5,519 | 5,480 |
+| Rotation on large.md (ms) | 210 | 214 |
+
+The math files are 12.7% of the 0.4.0 APK and 80% of its growth since
+0.3.0; on an arm64 phone they are in `base-master.apk` and make 16.7% of
+the installed size. The arm64 install is `base-arm64_v8a.apk` (432,457
+bytes, the native core) and `base-master.apk` (1,604,366).
 
 Tests on main after #47 (a37c6b9): 49 JVM tests, the desktop core's test
 program, 127 instrumented tests on API 34 (all pass), 127 on API 26 (118
