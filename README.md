@@ -115,5 +115,6 @@ so build the one for Play yourself as above.
 descriptions, the data safety and content rating answers, the closed-test
 plan (`store/closed-test.md`), and light and dark screenshots taken on an
 emulator by the `screenshots` CI job (`scripts/screenshots.sh`). That job
-runs on pull requests from branches whose names start with `store`, and
-`scripts/fetch-screenshots.sh` copies its images into `store/screenshots/`.
+runs on pull requests from branches whose names start with `store` or
+contain `-store-`, and `scripts/fetch-screenshots.sh` copies its images
+into `store/screenshots/`.
