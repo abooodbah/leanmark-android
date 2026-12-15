@@ -107,7 +107,14 @@ class CalloutFootnoteTest {
         Reader.waitForDocument(scenario)
         // Room above, between and below, so both ends can scroll under the toolbar.
         Reader.js(scenario, SPACERS)
-        Reader.js(scenario, "document.getElementById('fnref:3').click()")
+        // The tap comes two frames later, as a reader's would. Clicked at once,
+        // WebView 69 could place the note by the layout before the spacers,
+        // where the page was too short to scroll.
+        Reader.js(
+            scenario,
+            "requestAnimationFrame(function () { requestAnimationFrame(function () { " +
+                "document.getElementById('fnref:3').click(); }); }); true",
+        )
         waitUntilPlaced(scenario, "fn:3")
         Reader.js(scenario, "document.getElementById('fn:3').querySelector('a.footnote-backref').click()")
         waitUntilPlaced(scenario, "fnref:3")
@@ -116,7 +123,6 @@ class CalloutFootnoteTest {
         assertEquals("", Reader.text(scenario, "#statusToast").orEmpty())
     }
 
-    /** True once [id] is on screen below the toolbar and the page has stopped moving. */
     /** Waits until element [id] has stopped below the toolbar and in view; a failure says where it is. */
     private fun waitUntilPlaced(scenario: ActivityScenario<MainActivity>, id: String) {
         val deadline = SystemClock.uptimeMillis() + 10_000
@@ -200,7 +206,8 @@ class CalloutFootnoteTest {
             article.insertBefore(spacer(), article.firstChild);
             article.insertBefore(spacer(), article.querySelector('section.footnotes'));
             article.appendChild(spacer());
-            return true;
+            // Reading the height lays the page out now, with the spacers.
+            return article.offsetHeight > 0;
           })()"""
     }
 }
