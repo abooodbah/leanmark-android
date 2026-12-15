@@ -1,5 +1,6 @@
 package io.github.abooodbah.leanmark
 
+import java.io.File
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -62,12 +63,26 @@ class JsonAndMessagesTest {
         assertEquals(html, JSONObject(message).getString("html"))
     }
 
+    /** reader.js shows the version only when it has this form, as the desktop's version numbers do. */
+    @Test
+    fun theVersionNameIsOneTheSettingsSheetShows() {
+        val script = File("src/main/assets/reader/reader.js").readText()
+        assertTrue(script.contains("var VERSION_PATTERN = /^\\d{1,5}\\.\\d{1,5}\\.\\d{1,5}$/;"))
+        val name = Regex("versionName = \"([^\"]*)\"").find(File("build.gradle.kts").readText())!!.groupValues[1]
+        assertTrue(name, Regex("^\\d{1,5}\\.\\d{1,5}\\.\\d{1,5}$").matches(name))
+    }
+
     @Test
     fun otherMessagesMatchTheReaderProtocol() {
         // The saved zoom and width go with the host message, as the desktop
         // hosts send them, so the first document is laid out once.
-        val host = JSONObject(HostMessages.host(125, "wide", "system", "en"))
+        val host = JSONObject(HostMessages.host(125, "wide", "system", "en", "0.4.0"))
         assertEquals("host", host.getString("type"))
+        // The settings sheet names the version (desktop 0.10.0). The app
+        // offers no update check: it has no network permission, and Google
+        // Play updates it.
+        assertEquals("0.4.0", host.getString("version"))
+        assertFalse(host.has("updateCheck"))
         assertTrue(host.getBoolean("copySource"))
         // The app writes the clipboard for code blocks too (desktop 0.12.0).
         assertTrue(host.optBoolean("copyText"))
