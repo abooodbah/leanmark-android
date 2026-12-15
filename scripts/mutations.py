@@ -5,9 +5,11 @@ that should notice, records the first failing test, and restores the file.
     python3 scripts/mutations.py mutations/reader.json device   # needs an emulator
 
 Each entry names a file, an exact text to replace (it must occur once), the
-replacement, and which suite should catch it ("jvm" or "device"). An entry
-may also name test classes ("tests": ["ThemeTest"]) to run only those, which
-keeps device runs short. The result is a Markdown table on standard output."""
+replacement, and which suite should catch it: "jvm", "device", or "core",
+the desktop's core tests in native-tests/ built against the shipped copy of
+the core, as CI runs them. An entry may also name test classes ("tests":
+["ThemeTest"]) to run only those, which keeps device runs short. The result
+is a Markdown table on standard output."""
 
 import json
 import pathlib
@@ -23,6 +25,21 @@ SUITES = {
     "device": (["./gradlew", "--no-daemon", "-q", ":app:connectedDebugAndroidTest"],
                "app/build/outputs/androidTest-results/connected"),
 }
+CORE_BUILD = ["bash", "-c", "cmake -S native-tests -B build/native-tests >/dev/null && cmake --build build/native-tests --parallel >/dev/null"]
+CORE_TESTS = ["build/native-tests/leanmark_core_tests"]
+
+
+def core_failures():
+    """Builds and runs the core tests; their failed checks, or why the build failed."""
+    build = subprocess.run(CORE_BUILD, cwd=ROOT, capture_output=True, text=True)
+    if build.returncode != 0:
+        lines = (build.stderr or build.stdout).strip().splitlines()
+        return ["(build failed: " + (lines[-1][:120] if lines else "") + ")"]
+    run = subprocess.run(CORE_TESTS, cwd=ROOT, capture_output=True, text=True)
+    failed = [f"CoreTests: {line[6:]}" for line in (run.stdout + run.stderr).splitlines() if line.startswith("FAIL: ")]
+    if not failed and run.returncode != 0:
+        failed = [f"(core tests exited with {run.returncode})"]
+    return failed
 
 
 def failures(results):
@@ -47,6 +64,15 @@ def main():
         original = path.read_text()
         if original.count(entry["old"]) != 1:
             print(f"| {entry['name']} | {entry['file']} | pattern not found once | - |", flush=True)
+            continue
+        if wanted == "core":
+            path.write_text(original.replace(entry["old"], entry["new"]))
+            try:
+                failed = core_failures()
+            finally:
+                path.write_text(original)
+            first = failed[0] if failed else "NOT CAUGHT"
+            print(f"| {entry['name']} | `{entry['file'].split('/')[-1]}` | {first} | {len(failed)} |", flush=True)
             continue
         command, results = SUITES[wanted]
         classes = [f"{PACKAGE}.{name}" for name in entry.get("tests", [])]

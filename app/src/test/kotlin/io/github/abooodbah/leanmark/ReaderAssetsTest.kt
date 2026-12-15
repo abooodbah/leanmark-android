@@ -3,6 +3,7 @@ package io.github.abooodbah.leanmark
 import java.io.File
 import java.security.MessageDigest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -43,6 +44,46 @@ class ReaderAssetsTest {
         val packaged = assetDir.walkTopDown().filter { it.isFile }
             .map { "/" + it.relativeTo(assetDir).invariantSeparatorsPath }.toSet()
         assertEquals(packaged, ReaderAssets.paths)
+    }
+
+    /**
+     * The core lists the files the page loads only for a document that needs
+     * them: KaTeX for math (desktop 0.9.0) and highlight.js for code colours
+     * (desktop 0.12.0). Each one ships in the app and is served from the
+     * reader origin, so nothing is fetched.
+     */
+    @Test
+    fun servesTheFilesThePageLoadsOnlyForADocumentThatNeedsThem() {
+        val core = File("src/main/cpp/core/MarkdownCore.cpp").readText()
+        val list = core.substringAfter("LazyAssetPaths() {", "").substringBefore("return paths;")
+        val paths = Regex(""""(vendor/[^"]+)"""").findAll(list).map { it.groupValues[1] }.toList()
+        assertTrue("the core lists KaTeX: $paths", paths.any { it.startsWith("vendor/katex/") })
+        assertTrue("the core lists highlight.js: $paths", paths.any { it.startsWith("vendor/highlight/") })
+        for (path in paths) {
+            val asset = ReaderAssets.route("${ReaderAssets.ORIGIN}/$path")
+            assertNotNull("$path is served", asset)
+            assertTrue("$path is packaged", File(assetDir, path).isFile)
+            val type = when {
+                path.endsWith(".js") -> "text/javascript"
+                path.endsWith(".css") -> "text/css"
+                else -> "font/woff2"
+            }
+            assertEquals(path, type, asset!!.mimeType)
+        }
+    }
+
+    /**
+     * KaTeX's stylesheet names each font as woff2 first, then woff and ttf.
+     * WebView takes the woff2, so only those ship (as on the desktop); a
+     * request for another would be refused and recorded.
+     */
+    @Test
+    fun everyFontKatexAsksForFirstIsServed() {
+        val css = File(assetDir, "vendor/katex/katex.min.css")
+        assertTrue("KaTeX's stylesheet is packaged", css.isFile)
+        val fonts = Regex("""url\((fonts/[^)]+\.woff2)\)""").findAll(css.readText()).map { it.groupValues[1] }.toSet()
+        assertEquals(20, fonts.size)
+        for (font in fonts) assertNotNull(font, ReaderAssets.route("${ReaderAssets.ORIGIN}/vendor/katex/$font"))
     }
 
     @Test

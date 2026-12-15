@@ -2,9 +2,9 @@
   "use strict";
 
   // BEGIN interface strings
-  // The interface in English and Simplified Chinese. English is the fallback
-  // for any key the other table lacks. reader.html starts in English and marks
-  // each string with data-i18n (text) or data-i18n-<attribute>. Keys stay
+  // The interface in English, Simplified Chinese and Japanese. English is the
+  // fallback for any key another table lacks. reader.html starts in English
+  // and marks each string with data-i18n (text) or data-i18n-<attribute>. Keys stay
   // ASCII; {name} placeholders are filled by text(). tests/Test-Localization.mjs
   // runs this block on its own, so it uses nothing from the page.
   var interfaceStrings = (function () {
@@ -29,6 +29,8 @@
         "copy.sectionAsMarkdown": "Section copied as Markdown.",
         "copy.documentAsText": "Document copied as text.",
         "copy.sectionAsText": "Section copied as text.",
+        "code.copy": "Copy code",
+        "code.copied": "Code copied.",
         "copy.failed": "LeanMark could not copy to the clipboard.",
         "settings.buttonLabel": "Settings and keyboard shortcuts",
         "settings.buttonTitle": "Settings and shortcuts (Ctrl+/)",
@@ -39,6 +41,16 @@
         "settings.textWidth": "Text width",
         "settings.language": "Language",
         "settings.shortcuts": "Keyboard shortcuts",
+        "settings.updates": "Updates",
+        "settings.updateCheck": "Check for a new version once a day",
+        "settings.updateNote": "LeanMark asks GitHub (api.github.com) for the number of its latest release. GitHub sees your IP address. Off unless you turn it on.",
+        "settings.version": "LeanMark {version}",
+        "update.label": "New version",
+        "update.available": "Version {version} is available.",
+        "update.open": "Open the release page",
+        "update.commandLabel": "To update, run:",
+        "update.commandNote": "The package manager may not have the new version yet.",
+        "update.dismiss": "Dismiss",
         "language.system": "System",
         "theme.system": "System",
         "theme.light": "Light",
@@ -154,6 +166,8 @@
         "copy.sectionAsMarkdown": "已将章节复制为 Markdown。",
         "copy.documentAsText": "已将文档复制为纯文本。",
         "copy.sectionAsText": "已将章节复制为纯文本。",
+        "code.copy": "复制代码",
+        "code.copied": "已复制代码。",
         "copy.failed": "LeanMark 无法复制到剪贴板。",
         "settings.buttonLabel": "设置和键盘快捷键",
         "settings.buttonTitle": "设置和快捷键 (Ctrl+/)",
@@ -164,6 +178,16 @@
         "settings.textWidth": "文本宽度",
         "settings.language": "语言",
         "settings.shortcuts": "键盘快捷键",
+        "settings.updates": "更新",
+        "settings.updateCheck": "每天检查一次是否有新版本",
+        "settings.updateNote": "LeanMark 会向 GitHub（api.github.com）查询最新发布的版本号。GitHub 会看到你的 IP 地址。除非你打开此选项，否则不会检查。",
+        "settings.version": "LeanMark {version}",
+        "update.label": "新版本",
+        "update.available": "版本 {version} 已发布。",
+        "update.open": "打开发布页面",
+        "update.commandLabel": "要更新，请运行：",
+        "update.commandNote": "包管理器中可能还没有新版本。",
+        "update.dismiss": "关闭",
         "language.system": "跟随系统",
         "theme.system": "跟随系统",
         "theme.light": "浅色",
@@ -258,6 +282,143 @@
         "key.leftArrow": "左方向键",
         "key.arrows": "方向键",
         "key.tabNumbers": "Ctrl+1 至 Ctrl+8"
+      },
+      ja: {
+        "app.currentDocument": "現在のドキュメント",
+        "app.tagline": "軽量な Markdown リーダー",
+        "app.couldNotOpen": "このドキュメントを開けませんでした",
+        "toolbar.label": "リーダーの操作",
+        "find.label": "ドキュメント内を検索",
+        "find.placeholder": "検索",
+        "find.pressEnter": "Enter で検索",
+        "copy.button": "コピー",
+        "copy.copied": "コピーしました",
+        "copy.documentTitle": "ドキュメント全体をコピー (Ctrl+Shift+C)",
+        "copy.documentKeys": "ドキュメント全体をコピー ({keys})",
+        "copy.documentMarkdownKeys": "ドキュメント全体を Markdown としてコピー ({keys})",
+        "copy.section": "このセクションをコピー",
+        "copy.sectionMarkdown": "このセクションを Markdown としてコピー",
+        "copy.sectionLabel": "セクションをコピー：{text}",
+        "copy.documentAsMarkdown": "ドキュメントを Markdown としてコピーしました。",
+        "copy.sectionAsMarkdown": "セクションを Markdown としてコピーしました。",
+        "copy.documentAsText": "ドキュメントをテキストとしてコピーしました。",
+        "copy.sectionAsText": "セクションをテキストとしてコピーしました。",
+        "code.copy": "コードをコピー",
+        "code.copied": "コードをコピーしました。",
+        "copy.failed": "LeanMark はクリップボードにコピーできませんでした。",
+        "settings.buttonLabel": "設定とキーボード ショートカット",
+        "settings.buttonTitle": "設定とショートカット (Ctrl+/)",
+        "settings.buttonKeys": "設定とショートカット ({keys})",
+        "settings.title": "設定",
+        "settings.close": "設定を閉じる",
+        "settings.theme": "テーマ",
+        "settings.textWidth": "テキスト幅",
+        "settings.language": "言語",
+        "settings.shortcuts": "キーボード ショートカット",
+        "settings.updates": "更新",
+        "settings.updateCheck": "新しいバージョンを 1 日に 1 回確認する",
+        "settings.updateNote": "LeanMark は GitHub（api.github.com）に最新リリースのバージョン番号を問い合わせます。GitHub にはあなたの IP アドレスが伝わります。オンにしない限り確認しません。",
+        "settings.version": "LeanMark {version}",
+        "update.label": "新しいバージョン",
+        "update.available": "バージョン {version} が公開されています。",
+        "update.open": "リリース ページを開く",
+        "update.commandLabel": "更新するには、次を実行します:",
+        "update.commandNote": "パッケージ マネージャーにはまだ新しいバージョンがない場合があります。",
+        "update.dismiss": "閉じる",
+        "language.system": "システム",
+        "theme.system": "システム",
+        "theme.light": "ライト",
+        "theme.dark": "ダーク",
+        "theme.dim": "薄暗い",
+        "theme.dusk": "夕暮れ",
+        "theme.systemShown": "システム ({theme})",
+        "theme.buttonLabel": "テーマ：{theme}。押すとテーマを切り替えます。",
+        "theme.buttonTitle": "テーマ：{theme} ({keys})",
+        "width.narrow": "狭い",
+        "width.wide": "広い",
+        "width.full": "全幅",
+        "width.fullWindow": "ウィンドウ全体",
+        "width.indicator": "テキスト幅：{width}",
+        "open.button": "開く",
+        "open.markdownFile": "Markdown ファイルを開く",
+        "tabs.label": "開いているドキュメント",
+        "tabs.close": "閉じる (Ctrl+W)",
+        "tabs.closeName": "{name} を閉じる",
+        "progress.label": "読書の進捗",
+        "outline.label": "ドキュメントのアウトライン",
+        "outline.title": "このページの内容",
+        "state.emptyTitle": "エディターを開かずに Markdown を読めます。",
+        "state.emptyMessage": "ローカルの Markdown ファイルを開いて始めましょう。図はこのコンピューター上だけで描画されます。",
+        "state.emptyMessageShort": "ローカルの Markdown ファイルを開いて始めましょう。",
+        "state.errorTitle": "このドキュメントを開けませんでした。",
+        "state.errorMessage": "ファイルを確認して、もう一度お試しください。",
+        "doc.untitled": "無題",
+        "doc.watching": "{size} · 変更を監視中",
+        "image.alt": "画像",
+        "image.unavailable": "画像を表示できません：{alt}",
+        "image.remoteBlocked": "外部の画像はブロックされました：{alt}",
+        "image.invalidPath": "画像のパスが無効です：{alt}",
+        "figure.expand": "拡大表示",
+        "figure.expandImage": "画像を拡大",
+        "figure.expandDiagram": "図を拡大",
+        "table.scrollable": "スクロールできる表",
+        "diagram.label": "Mermaid の図",
+        "diagram.limitTitle": "図の上限に達しました",
+        "diagram.limitDetail": "LeanMark が 1 つのドキュメントで描画できる図は 50 個までです。",
+        "diagram.tooLargeTitle": "図が大きすぎます",
+        "diagram.tooLargeDetail": "Mermaid のソースが LeanMark の図の上限 100 KB を超えています。",
+        "diagram.failedTitle": "図を描画できませんでした",
+        "diagram.failedDetail": "このコード ブロック内の Mermaid の構文を確認してください。",
+        "diagram.unavailableTitle": "図を表示できません",
+        "diagram.unavailableDetail": "LeanMark は内蔵の Mermaid レンダラーを読み込めませんでした。",
+        "viewer.diagram": "図",
+        "viewer.zoomOutTitle": "縮小 (−)",
+        "viewer.zoomInTitle": "拡大 (+)",
+        "viewer.fit": "全体表示",
+        "viewer.fitTitle": "ウィンドウに合わせる (0)",
+        "viewer.actualTitle": "実際のサイズ (1)",
+        "viewer.stageLabel": "矢印キーで移動、プラスとマイナスで拡大と縮小、Esc で閉じます。",
+        "viewer.fitted": "ウィンドウに合わせる",
+        "viewer.actual": "実際のサイズ",
+        "zoom.label": "ズーム",
+        "zoom.in": "拡大",
+        "zoom.out": "縮小",
+        "zoom.reset": "リセット",
+        "zoom.level": "ズーム {level}",
+        "close.label": "閉じる",
+        "close.escTitle": "閉じる (Esc)",
+        "group.reader": "リーダー",
+        "group.settings": "設定パネル",
+        "group.tabs": "タブ",
+        "group.find": "検索ボックス",
+        "group.tabStrip": "タブ バー",
+        "group.figure": "拡大表示",
+        "group.menu": "メニュー",
+        "shortcut.find": "ドキュメント内を検索",
+        "shortcut.nextMatch": "次の一致",
+        "shortcut.previousMatch": "前の一致",
+        "shortcut.reload": "ドキュメントを再読み込み",
+        "shortcut.theme": "テーマを切り替える",
+        "shortcut.width": "テキスト幅を切り替える",
+        "shortcut.copy": "ドキュメント全体をコピー",
+        "shortcut.settings": "設定とショートカット",
+        "shortcut.closeSettings": "設定パネルを閉じる",
+        "shortcut.nextTab": "次のタブ",
+        "shortcut.previousTab": "前のタブ",
+        "shortcut.closeTab": "タブを閉じる",
+        "shortcut.tabByPosition": "指定した位置のタブへ移動",
+        "shortcut.lastTab": "最後のタブへ移動",
+        "shortcut.clearSearch": "検索をクリア",
+        "shortcut.firstTab": "最初のタブ",
+        "shortcut.finalTab": "最後のタブ",
+        "shortcut.closeFigure": "拡大表示を閉じる",
+        "shortcut.fitWindow": "ウィンドウに合わせる",
+        "shortcut.pan": "移動（Shift で速く）",
+        "shortcut.moveControls": "操作ボタン間を移動",
+        "key.rightArrow": "右矢印キー",
+        "key.leftArrow": "左矢印キー",
+        "key.arrows": "矢印キー",
+        "key.tabNumbers": "Ctrl+1 から Ctrl+8"
       }
     };
 
@@ -295,19 +456,53 @@
         "That section is no longer in the file.": "文件中已没有该章节。",
         "That heading has no text to locate it by.": "该标题没有可用于定位的文字。",
         "The end of that section could not be located.": "无法找到该章节的结尾。"
+      },
+      ja: {
+        "LeanMark only reloads Markdown files.": "LeanMark が再読み込みするのは Markdown ファイルだけです。",
+        "LeanMark opens .md, .markdown, .mdown, and .mkd files.": "LeanMark で開けるのは .md、.markdown、.mdown、.mkd ファイルです。",
+        "The file is still changing or cannot be read. Keeping the last complete view and trying again.": "ファイルが変更中か、読み取れません。前回の完全な表示のまま、読み込みを再試行します。",
+        "Windows could not open the file picker.": "Windows はファイルを選択する画面を開けませんでした。",
+        "The file was moved or deleted. The last complete view is still shown.": "ファイルが移動または削除されました。前回の完全な表示を表示しています。",
+        "Windows could not open that link.": "Windows はそのリンクを開けませんでした。",
+        "That local link is not a valid UTF-8 path.": "そのローカル リンクは有効な UTF-8 のパスではありません。",
+        "Absolute local links are blocked for safety.": "安全のため、絶対パスのローカル リンクはブロックされます。",
+        "LeanMark opens local Markdown links only. Images still display inside the document.": "LeanMark が開くのはローカルの Markdown へのリンクだけです。画像はドキュメント内に引き続き表示されます。",
+        "That linked Markdown file could not be found.": "リンク先の Markdown ファイルが見つかりませんでした。",
+        "Open a document before copying.": "コピーする前にドキュメントを開いてください。",
+        "The file was moved or deleted, so there is nothing to copy.": "ファイルが移動または削除されたため、コピーする内容がありません。",
+        "The file changed on disk, so LeanMark reloaded it. Copy again to get the current text.": "ファイルがディスク上で変更されたため、LeanMark が再読み込みしました。最新のテキストを取得するには、もう一度コピーしてください。",
+        "Windows could not open the clipboard. Try again in a moment.": "Windows はクリップボードを開けませんでした。しばらくしてからもう一度お試しください。",
+        "Windows could not describe the error.": "Windows はエラーの内容を取得できませんでした。",
+        "LeanMark could not find this file.": "LeanMark はこのファイルを見つけられませんでした。",
+        "That path is a folder, not a Markdown file.": "そのパスはフォルダーで、Markdown ファイルではありません。",
+        "LeanMark can only read regular Markdown files.": "LeanMark が読み取れるのは通常の Markdown ファイルだけです。",
+        "LeanMark could not read this file.": "LeanMark はこのファイルを読み取れませんでした。",
+        "LeanMark could not measure this file.": "LeanMark はこのファイルのサイズを取得できませんでした。",
+        "LeanMark could not finish reading this file.": "LeanMark はこのファイルを最後まで読み取れませんでした。",
+        "This file is larger than LeanMark's 32 MB safety limit. Open it in an editor if you need to inspect the raw text.": "このファイルは LeanMark の安全上限 32 MB を超えています。元のテキストを確認するには、エディターで開いてください。",
+        "This file is not valid UTF-8. Convert it to UTF-8, then open it again.": "このファイルは有効な UTF-8 ではありません。UTF-8 に変換してから、もう一度開いてください。",
+        "This file is not valid UTF-8.": "このファイルは有効な UTF-8 ではありません。",
+        "LeanMark could not parse this Markdown document.": "LeanMark はこの Markdown ドキュメントを解析できませんでした。",
+        "That section is no longer in the file.": "そのセクションはファイル内にもうありません。",
+        "That heading has no text to locate it by.": "その見出しには、位置を特定するためのテキストがありません。",
+        "The end of that section could not be located.": "そのセクションの終わりを特定できませんでした。"
       }
     };
 
-    var languages = ["en", "zh-CN"];
+    var languages = ["en", "zh-CN", "ja"];
 
     function normalizeSetting(setting) {
-      return setting === "en" || setting === "zh-CN" ? setting : "system";
+      return languages.indexOf(setting) >= 0 ? setting : "system";
     }
 
-    // The same rule as SystemInterfaceLanguage in src/core: Simplified
-    // Chinese tags pick Chinese; Traditional Chinese keeps English for now.
+    // The same rule as SystemInterfaceLanguage in src/core: Japanese tags
+    // pick Japanese, Simplified Chinese tags pick Chinese, and Traditional
+    // Chinese keeps English for now.
     function systemLanguage(tag) {
       var lower = String(tag || "").split(/[.@]/)[0].replace(/_/g, "-").toLowerCase();
+      if (lower === "ja" || lower.indexOf("ja-") === 0) {
+        return "ja";
+      }
       if (lower !== "zh" && lower.indexOf("zh-") !== 0) {
         return "en";
       }
@@ -381,6 +576,9 @@
   var elements = {
     article: document.getElementById("article"),
     chrome: document.querySelector(".chrome"),
+    codeCopy: document.getElementById("codeCopy"),
+    codeCopyButton: document.querySelector("#codeCopy .copy-code"),
+    codeCopyStatus: document.querySelector("#codeCopy .copy-code-status"),
     copyButton: document.getElementById("copyButton"),
     fileName: document.getElementById("fileName"),
     languageGroup: document.getElementById("languageGroup"),
@@ -397,6 +595,9 @@
     settingsButton: document.getElementById("settingsButton"),
     settingsClose: document.getElementById("settingsClose"),
     settingsPanel: document.getElementById("settingsPanel"),
+    settingsUpdateCheck: document.getElementById("settingsUpdateCheck"),
+    settingsUpdates: document.getElementById("settingsUpdates"),
+    settingsVersion: document.getElementById("settingsVersion"),
     settingsZoomIn: document.getElementById("settingsZoomIn"),
     settingsZoomOut: document.getElementById("settingsZoomOut"),
     settingsZoomReset: document.getElementById("settingsZoomReset"),
@@ -411,6 +612,12 @@
     themeButton: document.getElementById("themeButton"),
     themeLabel: document.getElementById("themeLabel"),
     themeSwatch: document.getElementById("themeSwatch"),
+    updateBar: document.getElementById("updateBar"),
+    updateCommand: document.getElementById("updateCommand"),
+    updateCommandText: document.getElementById("updateCommandText"),
+    updateDismiss: document.getElementById("updateDismiss"),
+    updateOpen: document.getElementById("updateOpen"),
+    updateText: document.getElementById("updateText"),
     viewer: document.getElementById("figureViewer"),
     viewerCanvas: document.getElementById("viewerCanvas"),
     viewerLevel: document.getElementById("viewerLevel"),
@@ -445,6 +652,13 @@
   // Hosts that can read the file answer copy requests with the exact Markdown
   // source. Other hosts fall back to the rendered text.
   var hostCopiesSource = false;
+  // Hosts that write the clipboard for the page's code copy buttons. The
+  // hosts refuse longer text, so the page does not send it.
+  var hostCopiesText = false;
+  var copyTextLimit = 2000000;
+  // The code block the one code copy button is on, the blocks under the
+  // pointer and with keyboard focus, and the timer for its "Copied".
+  var codeCopy = { pre: null, hover: null, focus: null, timer: 0 };
   var hostHasTabs = false;
   var tabs = [];
   var activeTabId = 0;
@@ -477,13 +691,24 @@
   var viewerLevels = [0.1, 0.25, 0.33, 0.5, 0.67, 0.75, 1, 1.25, 1.5, 2, 3, 4, 6, 8];
   var viewerPadding = 24;
   var viewerState = null;
-  // The interface language, "en" or "zh-CN". The Windows host names it in the
+  // The interface language, "en", "zh-CN" or "ja". The Windows host names it in the
   // page address so the first paint is already in it; other hosts leave it to
   // the browser's language. A host that saves a choice reports it with the
   // system language, which shows the Language group in the settings panel.
   var language = initialLanguage();
   var languageSetting = "system";
   var hostSystemLanguage = "";
+  // The version and the optional update check (docs/update-check.md). The
+  // host names its version, sends updateCheck only where the check exists
+  // (not in a Microsoft Store install), and sends an update message only
+  // when the check is on and found a newer release. The page makes no
+  // request itself: it shows what the host found and posts the reader's
+  // choices, naming a version and never an address.
+  var hostVersion = "";
+  var updateCheck = { available: false, enabled: false };
+  var pendingUpdate = null;
+  var VERSION_PATTERN = /^\d{1,5}\.\d{1,5}\.\d{1,5}$/;
+  var pageShownPosted = false;
   // What the state pane and the file line show, kept so a language change can
   // write them again.
   var stateView = { kind: "empty", message: "", fileName: "" };
@@ -698,6 +923,7 @@
     }
     // Headings move with the layout, so the current section may change.
     scheduleReadingProgress();
+    keepCodeCopyPlaced();
   }
 
   function formatBytes(bytes) {
@@ -732,6 +958,22 @@
     elements.statePane.hidden = true;
     elements.readerPane.hidden = false;
     elements.copyButton.disabled = false;
+    notePageShown();
+  }
+
+  // Once per page load, after the first document, error, or empty page has
+  // been painted. The hosts start the optional update check only after it,
+  // so the check never delays the first page.
+  function notePageShown() {
+    if (pageShownPosted) {
+      return;
+    }
+    pageShownPosted = true;
+    requestAnimationFrame(function () {
+      window.setTimeout(function () {
+        post("page-shown");
+      }, 0);
+    });
   }
 
   // kind is "empty", "emptyShort" (tests), or "error" with the host's message.
@@ -763,6 +1005,7 @@
     elements.progress.style.width = "0";
     elements.progress.setAttribute("aria-valuenow", "0");
     document.documentElement.dataset.renderState = "ready";
+    notePageShown();
   }
 
   function blockedImageText(note) {
@@ -1039,6 +1282,255 @@
     elements.readerPane.setAttribute("data-outline", "");
   }
 
+  // GitHub callouts ("alerts"). The icons are GitHub's Octicons (MIT), drawn
+  // from these constants; nothing from the document goes into markup.
+  var calloutKinds = {
+    note: { title: "Note", path: "M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z" },
+    tip: { title: "Tip", path: "M8 1.5c-2.363 0-4 1.69-4 3.75 0 .984.424 1.625.984 2.304l.214.253c.223.264.47.556.673.848.284.411.537.896.621 1.49a.75.75 0 0 1-1.484.211c-.04-.282-.163-.547-.37-.847a8.456 8.456 0 0 0-.542-.68c-.084-.1-.173-.205-.268-.32C3.201 7.75 2.5 6.766 2.5 5.25 2.5 2.31 4.863 0 8 0s5.5 2.31 5.5 5.25c0 1.516-.701 2.5-1.328 3.259-.095.115-.184.22-.268.319-.207.245-.383.453-.541.681-.208.3-.33.565-.37.847a.751.751 0 0 1-1.485-.212c.084-.593.337-1.078.621-1.489.203-.292.45-.584.673-.848.075-.088.147-.173.213-.253.561-.679.985-1.32.985-2.304 0-2.06-1.637-3.75-4-3.75ZM5.75 12h4.5a.75.75 0 0 1 0 1.5h-4.5a.75.75 0 0 1 0-1.5ZM6 15.25a.75.75 0 0 1 .75-.75h2.5a.75.75 0 0 1 0 1.5h-2.5a.75.75 0 0 1-.75-.75Z" },
+    important: { title: "Important", path: "M0 1.75C0 .784.784 0 1.75 0h12.5C15.216 0 16 .784 16 1.75v9.5A1.75 1.75 0 0 1 14.25 13H8.06l-2.573 2.573A1.458 1.458 0 0 1 3 14.543V13H1.75A1.75 1.75 0 0 1 0 11.25Zm1.75-.25a.25.25 0 0 0-.25.25v9.5c0 .138.112.25.25.25h2a.75.75 0 0 1 .75.75v2.19l2.72-2.72a.749.749 0 0 1 .53-.22h6.5a.25.25 0 0 0 .25-.25v-9.5a.25.25 0 0 0-.25-.25Zm7 2.25v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z" },
+    warning: { title: "Warning", path: "M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z" },
+    caution: { title: "Caution", path: "M4.47.22A.749.749 0 0 1 5 0h6c.199 0 .389.079.53.22l4.25 4.25c.141.14.22.331.22.53v6a.749.749 0 0 1-.22.53l-4.25 4.25A.749.749 0 0 1 11 16H5a.749.749 0 0 1-.53-.22L.22 11.53A.749.749 0 0 1 0 11V5c0-.199.079-.389.22-.53Zm.84 1.28L1.5 5.31v5.38l3.81 3.81h5.38l3.81-3.81V5.31L10.69 1.5ZM8 4a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 8 4Zm0 8a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z" }
+  };
+
+  // GitHub's rules: only a quote at the top level of the document, the
+  // marker alone on its first line in any case, and something after it. MD4C
+  // has already dropped trailing spaces, leaving a <br> after the marker for
+  // two or more. The titles stay in English, as on GitHub.
+  function prepareCallouts() {
+    Array.from(elements.article.children).forEach(function (quote) {
+      if (quote.tagName !== "BLOCKQUOTE") {
+        return;
+      }
+      var first = quote.firstElementChild;
+      var marker = first && first.tagName === "P" ? first.firstChild : null;
+      if (!marker || marker.nodeType !== Node.TEXT_NODE) {
+        return;
+      }
+      var match = /^\[!(note|tip|important|warning|caution)\](?:\n|$)/i
+        .exec(marker.data);
+      if (!match) {
+        return;
+      }
+      var rest = marker.data.slice(match[0].length);
+      var lineEnded = match[0].charAt(match[0].length - 1) === "\n";
+      var next = marker.nextSibling;
+      if (!lineEnded && next && next.nodeName !== "BR") {
+        return;
+      }
+      var hasBody = rest.trim() !== "" ||
+        (lineEnded ? next : next && next.nextSibling) || first.nextElementSibling;
+      if (!hasBody) {
+        return;
+      }
+
+      var kind = match[1].toLowerCase();
+      if (!lineEnded && next) {
+        next.remove();
+        if (first.firstChild === marker && marker.nextSibling &&
+            marker.nextSibling.nodeType === Node.TEXT_NODE) {
+          rest += marker.nextSibling.data.replace(/^\n/, "");
+          marker.nextSibling.remove();
+        }
+      }
+      if (rest) {
+        marker.data = rest;
+      } else {
+        marker.remove();
+      }
+      if (!first.textContent.trim() && !first.querySelector("*")) {
+        first.remove();
+      }
+
+      var box = document.createElement("div");
+      box.className = "markdown-alert markdown-alert-" + kind;
+      var title = document.createElement("p");
+      title.className = "markdown-alert-title";
+      var svgNs = "http://www.w3.org/2000/svg";
+      var icon = document.createElementNS(svgNs, "svg");
+      icon.setAttribute("viewBox", "0 0 16 16");
+      icon.setAttribute("width", "16");
+      icon.setAttribute("height", "16");
+      icon.setAttribute("aria-hidden", "true");
+      var path = document.createElementNS(svgNs, "path");
+      path.setAttribute("d", calloutKinds[kind].path);
+      icon.appendChild(path);
+      title.append(icon, calloutKinds[kind].title);
+      box.appendChild(title);
+      while (quote.firstChild) {
+        box.appendChild(quote.firstChild);
+      }
+      quote.replaceWith(box);
+    });
+  }
+
+  // Footnotes, as GitHub shows them. MD4C has no footnotes and leaves both
+  // halves as text (third_party/md4c keeps "[^label]:" lines out of link
+  // definitions for this). A paragraph whose lines start "[^label]:" holds
+  // definitions; "[^label]" elsewhere is a reference when that label is
+  // defined. Notes are numbered in the order they are first referenced, and
+  // a definition nothing refers to is left out, as on GitHub. Only nodes
+  // move; no document text is parsed as markup.
+  var footnoteDefinitionStart = /(^|\n)\[\^([^\]\s]+)\]:[ \t]*/g;
+  var footnoteReference = /\[\^([^\]\s]+)\]/g;
+
+  function readFootnoteDefinitions(paragraph) {
+    var first = paragraph.firstChild;
+    if (!first || first.nodeType !== Node.TEXT_NODE ||
+        !/^\[\^[^\]\s]+\]:/.test(first.data)) {
+      return null;
+    }
+    var definitions = [];
+    var current = null;
+    Array.from(paragraph.childNodes).forEach(function (node) {
+      if (node.nodeType !== Node.TEXT_NODE) {
+        current.nodes.push(node);
+        return;
+      }
+      var data = node.data;
+      var last = 0;
+      var match;
+      footnoteDefinitionStart.lastIndex = 0;
+      while ((match = footnoteDefinitionStart.exec(data))) {
+        // A definition starts a line: the start of the paragraph, or after a
+        // line break inside the text.
+        if (match.index === 0 && !match[1] && node !== first) {
+          continue;
+        }
+        if (current && match.index > last) {
+          current.nodes.push(document.createTextNode(data.slice(last, match.index)));
+        }
+        current = { label: match[2].toLowerCase(), nodes: [] };
+        definitions.push(current);
+        last = match.index + match[0].length;
+      }
+      if (last < data.length) {
+        current.nodes.push(document.createTextNode(data.slice(last)));
+      }
+    });
+    return definitions;
+  }
+
+  function footnoteSkipped(node) {
+    return !!node.parentElement.closest("pre, code, a, x-equation, svg");
+  }
+
+  function linkFootnoteReferences(root, definitions, notes) {
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    var texts = [];
+    for (var node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (node.data.indexOf("[^") >= 0 && !footnoteSkipped(node)) {
+        texts.push(node);
+      }
+    }
+    texts.forEach(function (text) {
+      var data = text.data;
+      var pieces = [];
+      var last = 0;
+      var match;
+      footnoteReference.lastIndex = 0;
+      while ((match = footnoteReference.exec(data))) {
+        var label = match[1].toLowerCase();
+        if (!definitions.has(label)) {
+          continue;
+        }
+        var note = notes.get(label);
+        if (!note) {
+          note = { number: notes.size + 1, label: label, references: 0 };
+          notes.set(label, note);
+        }
+        note.references += 1;
+        var link = document.createElement("a");
+        link.href = "#fn:" + note.number;
+        link.id = "fnref:" + note.number +
+          (note.references > 1 ? ":" + note.references : "");
+        link.className = "footnote-ref";
+        link.textContent = String(note.number);
+        var sup = document.createElement("sup");
+        sup.appendChild(link);
+        pieces.push(data.slice(last, match.index), sup);
+        last = match.index + match[0].length;
+      }
+      if (pieces.length) {
+        pieces.push(data.slice(last));
+        text.replaceWith.apply(text, pieces.filter(function (piece) {
+          return piece !== "";
+        }));
+      }
+    });
+  }
+
+  function prepareFootnotes() {
+    var definitions = new Map();
+    Array.from(elements.article.querySelectorAll("p")).forEach(function (paragraph) {
+      if (paragraph.closest("li, table")) {
+        return;
+      }
+      var found = readFootnoteDefinitions(paragraph);
+      if (!found) {
+        return;
+      }
+      found.forEach(function (definition) {
+        // The first definition of a label wins.
+        if (!definitions.has(definition.label)) {
+          definitions.set(definition.label, definition.nodes);
+        }
+      });
+      paragraph.remove();
+    });
+    if (!definitions.size) {
+      return;
+    }
+
+    var notes = new Map();
+    linkFootnoteReferences(elements.article, definitions, notes);
+    if (!notes.size) {
+      return;
+    }
+    var list = document.createElement("ol");
+    // A note can refer to another note, which then joins the end of the list.
+    var ordered = [];
+    for (var index = 0; index < notes.size; index += 1) {
+      var label = Array.from(notes.keys())[index];
+      var body = document.createElement("p");
+      definitions.get(label).forEach(function (node) {
+        body.appendChild(node);
+      });
+      linkFootnoteReferences(body, definitions, notes);
+      ordered.push({ note: notes.get(label), body: body });
+    }
+    ordered.forEach(function (entry) {
+      var item = document.createElement("li");
+      item.id = "fn:" + entry.note.number;
+      var body = entry.body;
+      while (body.lastChild && body.lastChild.nodeType === Node.TEXT_NODE &&
+             !body.lastChild.data.trim()) {
+        body.lastChild.remove();
+      }
+      for (var reference = 1; reference <= entry.note.references; reference += 1) {
+        var back = document.createElement("a");
+        back.href = "#fnref:" + entry.note.number +
+          (reference > 1 ? ":" + reference : "");
+        back.className = "footnote-backref";
+        back.setAttribute("aria-label", "Back to reference " + entry.note.number +
+          (reference > 1 ? "-" + reference : ""));
+        back.textContent = "↩";
+        if (reference > 1) {
+          var count = document.createElement("sup");
+          count.textContent = String(reference);
+          back.appendChild(count);
+        }
+        body.append(" ", back);
+      }
+      item.appendChild(body);
+      list.appendChild(item);
+    });
+    var section = document.createElement("section");
+    section.className = "footnotes";
+    section.setAttribute("aria-label", "Footnotes");
+    section.appendChild(list);
+    elements.article.appendChild(section);
+  }
+
   function prepareDiagrams() {
     var blocks = Array.from(
       elements.article.querySelectorAll("pre > code.language-mermaid")
@@ -1094,6 +1586,349 @@
       document.head.appendChild(script);
     });
     return mermaidLoader;
+  }
+
+  var katexLoader = null;
+
+  // KaTeX is only fetched when the document has math, like Mermaid.
+  function loadKatex() {
+    if (window.katex) {
+      return Promise.resolve(window.katex);
+    }
+    if (katexLoader) {
+      return katexLoader;
+    }
+    katexLoader = new Promise(function (resolve, reject) {
+      var style = document.createElement("link");
+      style.rel = "stylesheet";
+      style.href = "/vendor/katex/katex.min.css";
+      document.head.appendChild(style);
+      var script = document.createElement("script");
+      script.src = "/vendor/katex/katex.min.js";
+      script.addEventListener("load", function () {
+        if (window.katex) {
+          resolve(window.katex);
+        } else {
+          reject(new Error("KaTeX did not initialize."));
+        }
+      }, { once: true });
+      script.addEventListener("error", function () {
+        reject(new Error("The local KaTeX bundle could not be loaded."));
+      }, { once: true });
+      document.head.appendChild(script);
+    });
+    return katexLoader;
+  }
+
+  async function renderMath() {
+    var equations = Array.from(elements.article.querySelectorAll("x-equation"));
+    if (!equations.length) {
+      return;
+    }
+    document.documentElement.dataset.mathState = "loading";
+    try {
+      var katex = await loadKatex();
+      equations.forEach(function (equation) {
+        var source = equation.textContent || "";
+        // A formula KaTeX cannot read keeps its source, in the theme's
+        // danger colour, and the rest of the page still renders.
+        katex.render(source, equation, {
+          displayMode: equation.getAttribute("type") === "display",
+          throwOnError: false,
+          errorColor: "var(--danger-500)",
+          trust: false,
+          maxExpand: 1000
+        });
+      });
+      document.documentElement.dataset.mathState = "ready";
+    } catch (error) {
+      // The raw TeX stays readable when the bundle cannot load.
+      document.documentElement.dataset.mathState = "failed";
+    }
+  }
+
+  // Syntax colours for fenced code with a language tag. highlight.js loads
+  // only when a document has such a block, like Mermaid and KaTeX, so a
+  // document without code starts exactly as before.
+  var highlightLoader = null;
+  var highlightBlockLimit = 100000;
+  var highlightTotalLimit = 2000000;
+
+  function loadHighlighter() {
+    if (window.hljs) {
+      return Promise.resolve(window.hljs);
+    }
+    if (highlightLoader) {
+      return highlightLoader;
+    }
+    highlightLoader = new Promise(function (resolve, reject) {
+      var script = document.createElement("script");
+      script.src = "/vendor/highlight/highlight.min.js";
+      script.addEventListener("load", function () {
+        if (window.hljs) {
+          resolve(window.hljs);
+        } else {
+          reject(new Error("highlight.js did not initialize."));
+        }
+      }, { once: true });
+      script.addEventListener("error", function () {
+        reject(new Error("The local highlight.js bundle could not be loaded."));
+      }, { once: true });
+      document.head.appendChild(script);
+    });
+    return highlightLoader;
+  }
+
+  // Plain text needs no colours, so it does not load highlight.js either.
+  var plainLanguages = ["text", "txt", "plain", "plaintext"];
+
+  function codeLanguage(code) {
+    var match = /(?:^|\s)language-([^\s]+)/.exec(code.className);
+    var language = match ? match[1] : "";
+    return plainLanguages.indexOf(language.toLowerCase()) >= 0 ? "" : language;
+  }
+
+  // highlight.js escapes the code it is given. Its markup still only reaches
+  // the page through an inert <template> and this check: nothing but <span>
+  // elements with a class attribute, and exactly the original text.
+  function applyHighlight(code, markup, text) {
+    var template = document.createElement("template");
+    template.innerHTML = markup;
+    var elementsOk = Array.from(template.content.querySelectorAll("*"))
+      .every(function (element) {
+        return element.tagName === "SPAN" && element.attributes.length === 1 &&
+          /^(?:hljs|language)-[\w-]+(?: [\w-]+)*$/.test(element.getAttribute("class") || "");
+      });
+    if (!elementsOk || template.content.textContent !== text) {
+      return false;
+    }
+    code.replaceChildren(template.content);
+    return true;
+  }
+
+  async function highlightCode() {
+    var blocks = Array.from(elements.article.querySelectorAll("pre > code"))
+      .filter(function (code) {
+        return codeLanguage(code) !== "";
+      });
+    if (!blocks.length) {
+      return;
+    }
+    document.documentElement.dataset.codeState = "loading";
+    var hljs;
+    try {
+      hljs = await loadHighlighter();
+    } catch (_error) {
+      // The code stays readable, just without colours.
+      document.documentElement.dataset.codeState = "failed";
+      return;
+    }
+    // Blocks of a document replaced meanwhile are no longer in the page;
+    // colouring them changes nothing on screen.
+    var budget = highlightTotalLimit;
+    blocks.forEach(function (code) {
+      var language = codeLanguage(code);
+      var text = code.textContent || "";
+      if (!hljs.getLanguage(language) ||
+          text.length > highlightBlockLimit || text.length > budget) {
+        return;
+      }
+      budget -= text.length;
+      try {
+        var result = hljs.highlight(text, { language: language, ignoreIllegals: true });
+        if (applyHighlight(code, result.value, text)) {
+          code.classList.add("hljs");
+        }
+      } catch (_error) {
+        // A block highlight.js cannot read stays plain.
+      }
+    });
+    document.documentElement.dataset.codeState = "ready";
+  }
+
+  // One copy button for every code block. It shows over the block under the
+  // pointer, or the block reached with Tab, copies that block's own text
+  // (never the colour markup), and says "Copied" for a moment. The host
+  // writes the clipboard, as for section copy; a host without copy-text
+  // leaves it to the page's own clipboard path. A block gets only a tab stop:
+  // an element on every block is what made long documents heavy.
+  function prepareCodeBlocks() {
+    elements.article.querySelectorAll("pre").forEach(function (pre) {
+      if (pre.querySelector(":scope > code")) {
+        pre.tabIndex = 0;
+      }
+    });
+    // Let go of the last document's blocks, or they keep its page alive.
+    codeCopy.pre = codeCopy.hover = codeCopy.focus = null;
+    clearCodeCopied();
+    updateCodeCopy();
+    labelCodeButton(elements.codeCopyButton);
+  }
+
+  function codeBlockAt(node) {
+    var pre = node && node.closest ? node.closest("pre") : null;
+    return pre && pre.querySelector(":scope > code") ? pre : null;
+  }
+
+  // Focus from the keyboard shows the button; a click into the block to
+  // select text does not keep it once the pointer leaves. An engine without
+  // :focus-visible shows it for any focus.
+  function focusedByKeyboard(element) {
+    try {
+      return element.matches(":focus-visible");
+    } catch (_error) {
+      return true;
+    }
+  }
+
+  // The block the button serves: the one under the pointer, else the one with
+  // keyboard focus. While the button has keyboard focus it stays where it is.
+  function updateCodeCopy() {
+    var host = elements.codeCopy;
+    var button = elements.codeCopyButton;
+    var target = document.activeElement === button && focusedByKeyboard(button)
+      ? codeCopy.pre
+      : codeCopy.hover || codeCopy.focus;
+    if (!target) {
+      host.removeAttribute("data-shown");
+      host.setAttribute("aria-hidden", "true");
+      return;
+    }
+    if (target !== codeCopy.pre) {
+      clearCodeCopied();
+      codeCopy.pre = target;
+    }
+    placeCodeCopy();
+    host.setAttribute("data-shown", "");
+    host.removeAttribute("aria-hidden");
+  }
+
+  // The holder takes the block's border box. Both are measured on screen and
+  // the difference is turned back into the column's CSS pixels by the
+  // button's own on-screen size, which covers CSS zoom and the scale fallback.
+  function placeCodeCopy() {
+    var host = elements.codeCopy;
+    var button = elements.codeCopyButton;
+    host.style.top = "0px";
+    host.style.left = "0px";
+    var origin = host.getBoundingClientRect();
+    var block = codeCopy.pre.getBoundingClientRect();
+    var scale = button.getBoundingClientRect().width / button.offsetWidth;
+    host.style.top = (block.top - origin.top) / scale + "px";
+    host.style.left = (block.left - origin.left) / scale + "px";
+    host.style.width = block.width / scale + "px";
+  }
+
+  // Zoom, the window, the settings panel, or late images and diagrams can
+  // move the block under the button.
+  function keepCodeCopyPlaced() {
+    if (codeCopy.pre) {
+      placeCodeCopy();
+    }
+  }
+
+  function handleCodePointerOver(event) {
+    var pre = codeBlockAt(event.target);
+    if (pre !== codeCopy.hover) {
+      codeCopy.hover = pre;
+      updateCodeCopy();
+    }
+  }
+
+  // Moving within the block or onto the button keeps it; anywhere else
+  // hides it.
+  function handleCodePointerOut(event) {
+    var to = event.relatedTarget;
+    if (to && (elements.codeCopy.contains(to) || codeBlockAt(to) === codeCopy.hover)) {
+      return;
+    }
+    codeCopy.hover = null;
+    updateCodeCopy();
+  }
+
+  function handleCodeFocusIn(event) {
+    var pre = codeBlockAt(event.target);
+    codeCopy.focus = pre && focusedByKeyboard(pre) ? pre : null;
+    updateCodeCopy();
+  }
+
+  function handleCodeFocusOut(event) {
+    if (event.relatedTarget === elements.codeCopyButton) {
+      return;
+    }
+    codeCopy.focus = null;
+    updateCodeCopy();
+  }
+
+  // The button is not next to its block in the page, so Tab is steered: from
+  // the block to the button, and from the button on as if from the block.
+  function handleCodeTab(event) {
+    if (event.key !== "Tab" || event.altKey || event.ctrlKey || event.metaKey ||
+        !codeCopy.pre) {
+      return;
+    }
+    if (event.currentTarget === elements.codeCopyButton) {
+      if (event.shiftKey) {
+        event.preventDefault();
+      }
+      // Without preventDefault the browser's own Tab then moves on from
+      // the block.
+      codeCopy.pre.focus();
+    } else if (!event.shiftKey && codeCopy.focus === codeCopy.pre) {
+      event.preventDefault();
+      elements.codeCopyButton.focus();
+    }
+  }
+
+  function labelCodeButton(button) {
+    button.title = t("code.copy");
+    button.setAttribute("aria-label", t("code.copy"));
+  }
+
+  function clearCodeCopied() {
+    window.clearTimeout(codeCopy.timer);
+    elements.codeCopyButton.removeAttribute("data-copied");
+    elements.codeCopyStatus.textContent = "";
+  }
+
+  // The visible "Copied" sits beside the button, outside it, so the button
+  // keeps one accessible name and the status is read once by the live region.
+  // A copy that ends after the button moved to another block marks nothing.
+  function confirmCodeCopy(pre) {
+    announce(t("code.copied"));
+    if (pre !== codeCopy.pre) {
+      return;
+    }
+    clearCodeCopied();
+    elements.codeCopyButton.dataset.copied = "true";
+    elements.codeCopyStatus.textContent = t("copy.copied");
+    codeCopy.timer = window.setTimeout(clearCodeCopied, 1500);
+  }
+
+  function copyCode() {
+    var pre = codeCopy.pre;
+    if (!pre) {
+      return;
+    }
+    var code = pre.querySelector(":scope > code");
+    // MD4C ends every block with a newline; the copy is the code without it,
+    // as on GitHub.
+    var text = (code.textContent || "").replace(/\n$/, "");
+    if (text.length > copyTextLimit) {
+      showStatus(t("copy.failed"), "error");
+      return;
+    }
+    if (hostCopiesText) {
+      nextCopyRequest += 1;
+      copyRequests.set(nextCopyRequest, { pre: pre, code: true });
+      post("copy-text|" + nextCopyRequest + "|" + text);
+      return;
+    }
+    writeClipboardText(text).then(function () {
+      confirmCodeCopy(pre);
+    }, function () {
+      showStatus(t("copy.failed"), "error");
+    });
   }
 
   // The keys stay on the figure so a language change can write it again.
@@ -1215,8 +2050,13 @@
     prepareImages();
     prepareLinks();
     wrapTables();
+    prepareCallouts();
+    prepareFootnotes();
     prepareHeadings();
     prepareDiagrams();
+    prepareCodeBlocks();
+    renderMath();
+    highlightCode();
     showReader();
     document.documentElement.dataset.renderState =
       data.hasMermaid ? "diagrams" : "ready";
@@ -1479,7 +2319,7 @@
         acceptNode: function (node) {
           var parent = node.parentElement;
           if (!parent || !node.nodeValue.trim() ||
-              parent.closest("svg, script, style, .diagram")) {
+              parent.closest("svg, script, style, .diagram, .katex-mathml")) {
             return NodeFilter.FILTER_REJECT;
           }
           return NodeFilter.FILTER_ACCEPT;
@@ -2030,7 +2870,11 @@
       var request = copyRequests.get(Number(data.requestId));
       copyRequests.delete(Number(data.requestId));
       if (request && data.ok === true) {
-        confirmCopy(request.button, request.index);
+        if (request.code) {
+          confirmCodeCopy(request.pre);
+        } else {
+          confirmCopy(request.button, request.index);
+        }
       }
     } else if (data.type === "host") {
       // A host that saves a language reports it; the page may already show it
@@ -2044,6 +2888,10 @@
         applyLanguage(interfaceStrings.resolve(languageSetting, systemLanguageTag()));
       }
       hostCopiesSource = data.copySource === true;
+      hostCopiesText = data.copyText === true;
+      hostVersion = typeof data.version === "string" ? data.version.slice(0, 20) : "";
+      renderVersion();
+      receiveUpdateCheck(data);
       hostHasTabs = data.tabs === true;
       hostIsMac = data.platform === "macos";
       hostShortcuts = (Array.isArray(data.shortcuts) ? data.shortcuts.slice(0, 100) : [])
@@ -2070,6 +2918,11 @@
     } else if (data.type === "error") {
       applyTheme(data.theme || currentTheme, false);
       showState("error", data.message || "", data.fileName || "");
+    } else if (data.type === "update") {
+      receiveUpdate(data);
+    } else if (data.type === "updateCheck") {
+      // A host with several windows tells each one when the choice changes.
+      receiveUpdateCheck({ updateCheck: data });
     } else if (data.type === "status") {
       showStatus(interfaceStrings.hostText(language, data.message || ""), data.tone || "info");
     } else if (data.type === "theme") {
@@ -2127,8 +2980,21 @@
       chooseWidth(input.value);
     } else if (input.name === "settings-language") {
       chooseLanguage(input.value);
+    } else if (input === elements.settingsUpdateCheck) {
+      chooseUpdateCheck(input.checked);
     }
   });
+  // The host opens the release page it builds from the version it found;
+  // the page names only the version.
+  elements.updateOpen.addEventListener("click", function () {
+    if (pendingUpdate) {
+      post("open-release|" + pendingUpdate.version);
+    }
+  });
+  elements.updateDismiss.addEventListener("click", dismissUpdate);
+  if (window.ResizeObserver) {
+    new ResizeObserver(syncChromeHeight).observe(elements.chrome);
+  }
   elements.settingsZoomIn.addEventListener("click", function () {
     zoomPage("in");
   });
@@ -2533,6 +3399,102 @@
     post("language|" + languageSetting);
   }
 
+  function receiveUpdateCheck(data) {
+    var check = data.updateCheck && typeof data.updateCheck === "object"
+      ? data.updateCheck
+      : null;
+    updateCheck.available = !!check && check.available === true;
+    updateCheck.enabled = updateCheck.available && check.enabled === true;
+    elements.settingsUpdates.hidden = !updateCheck.available;
+    elements.settingsUpdateCheck.checked = updateCheck.enabled;
+    if (!updateCheck.enabled && pendingUpdate) {
+      pendingUpdate = null;
+      renderUpdate();
+    }
+  }
+
+  function renderVersion() {
+    var shown = VERSION_PATTERN.test(hostVersion);
+    elements.settingsVersion.hidden = !shown;
+    elements.settingsVersion.textContent = shown
+      ? t("settings.version", { version: hostVersion })
+      : "";
+  }
+
+  function receiveUpdate(data) {
+    var version = typeof data.version === "string" ? data.version : "";
+    // An empty version takes the line away, as when another window of the
+    // same host dismissed it.
+    if (version === "" && pendingUpdate) {
+      pendingUpdate = null;
+      renderUpdate();
+      return;
+    }
+    if (!VERSION_PATTERN.test(version) || !updateCheck.enabled) {
+      return;
+    }
+    var command = typeof data.command === "string" && data.command.length <= 80
+      ? data.command
+      : "";
+    var announceIt = !pendingUpdate || pendingUpdate.version !== version;
+    pendingUpdate = { version: version, command: command };
+    renderUpdate();
+    if (announceIt) {
+      announce(t("update.available", { version: version }));
+    }
+  }
+
+  function renderUpdate() {
+    elements.updateBar.hidden = !pendingUpdate;
+    if (pendingUpdate) {
+      elements.updateText.textContent = t("update.available", { version: pendingUpdate.version });
+      elements.updateCommand.hidden = !pendingUpdate.command;
+      elements.updateCommandText.textContent = pendingUpdate.command;
+      elements.updateOpen.hidden = !!pendingUpdate.command;
+    }
+    syncChromeHeight();
+  }
+
+  // The header is taller while the update line is shown, and the line can
+  // wrap in a narrow window. The settings panel, the outline, and heading
+  // anchors sit below the header through --chrome-height, so it follows the
+  // header's measured height then; otherwise reader.css sets it.
+  function syncChromeHeight() {
+    var root = document.documentElement;
+    if (elements.updateBar.hidden) {
+      root.style.removeProperty("--chrome-height");
+    } else {
+      root.style.setProperty("--chrome-height",
+        Math.ceil(elements.chrome.getBoundingClientRect().height) + "px");
+    }
+  }
+
+  function dismissUpdate() {
+    if (!pendingUpdate) {
+      return;
+    }
+    var hadFocus = elements.updateBar.contains(document.activeElement);
+    post("dismiss-update|" + pendingUpdate.version);
+    pendingUpdate = null;
+    renderUpdate();
+    if (hadFocus) {
+      elements.settingsButton.focus({ preventScroll: true });
+    }
+  }
+
+  function chooseUpdateCheck(enabled) {
+    if (!updateCheck.available) {
+      return;
+    }
+    updateCheck.enabled = enabled;
+    post("update-check|" + (enabled ? "on" : "off"));
+    // Turned off, the check shows nothing, not even a line it found earlier.
+    if (!enabled && pendingUpdate) {
+      pendingUpdate = null;
+      renderUpdate();
+    }
+  }
+
   function applyLanguage(next) {
     next = interfaceStrings.languages.indexOf(next) >= 0 ? next : "en";
     if (next !== language) {
@@ -2568,6 +3530,8 @@
     if (!elements.settingsPanel.hidden) {
       renderShortcutList();
     }
+    renderVersion();
+    renderUpdate();
   }
 
   // The labels the page added to the document on screen.
@@ -2580,6 +3544,7 @@
         text: (button.parentElement.textContent || "").trim()
       }));
     });
+    labelCodeButton(elements.codeCopyButton);
     article.querySelectorAll(".expand-figure").forEach(function (button) {
       var image = button.parentElement.classList.contains("figure-frame-image");
       button.title = t("figure.expand");
@@ -2683,8 +3648,20 @@
   // Images and diagrams that finish later change the document's height and
   // move the headings without a scroll event.
   if (window.ResizeObserver) {
-    new ResizeObserver(scheduleReadingProgress).observe(elements.article);
+    new ResizeObserver(function () {
+      scheduleReadingProgress();
+      keepCodeCopyPlaced();
+    }).observe(elements.article);
   }
+  elements.article.addEventListener("mouseover", handleCodePointerOver);
+  elements.article.addEventListener("mouseout", handleCodePointerOut);
+  elements.codeCopy.addEventListener("mouseout", handleCodePointerOut);
+  elements.article.addEventListener("focusin", handleCodeFocusIn);
+  elements.article.addEventListener("focusout", handleCodeFocusOut);
+  elements.codeCopyButton.addEventListener("focusout", handleCodeFocusOut);
+  elements.article.addEventListener("keydown", handleCodeTab);
+  elements.codeCopyButton.addEventListener("keydown", handleCodeTab);
+  elements.codeCopyButton.addEventListener("click", copyCode);
   window.addEventListener("resize", function () {
     updateLayout();
     scheduleReadingProgress();
@@ -2700,6 +3677,29 @@
 
   if (webView2Bridge) {
     webView2Bridge.addEventListener("message", handleNativeMessage);
+  }
+  // On Windows, files dropped on the window reach the page, not the host, and
+  // the page cannot read their paths. WebView2 passes the File objects to the
+  // host, which reads the paths and opens the files in tabs. The WebKit hosts
+  // take file drops natively before the page sees them.
+  if (webView2Bridge && webView2Bridge.postMessageWithAdditionalObjects) {
+    var acceptFileDrag = function (event) {
+      var types = event.dataTransfer ? event.dataTransfer.types : [];
+      if (Array.prototype.indexOf.call(types, "Files") < 0) {
+        return false;
+      }
+      event.preventDefault();
+      event.dataTransfer.dropEffect = "copy";
+      return true;
+    };
+    window.addEventListener("dragenter", acceptFileDrag);
+    window.addEventListener("dragover", acceptFileDrag);
+    window.addEventListener("drop", function (event) {
+      if (acceptFileDrag(event) && event.dataTransfer.files.length > 0) {
+        webView2Bridge.postMessageWithAdditionalObjects(
+          "open-dropped", event.dataTransfer.files);
+      }
+    });
   }
   window.LeanMarkHost = Object.freeze({
     receive: function (data) {

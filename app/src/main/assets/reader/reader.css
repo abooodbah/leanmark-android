@@ -83,6 +83,20 @@
   --find-current: #ef9f27;
   --find-text: var(--neutral-950);
   --quote-rule: var(--neutral-300);
+  --callout-note: #0969da;
+  --callout-tip: #1a7f37;
+  --callout-important: #8250df;
+  --callout-warning: #9a6700;
+  --callout-caution: #d1242f;
+  --syntax-keyword: #cf222e;
+  --syntax-title: #7443d0;
+  --syntax-constant: #0550ae;
+  --syntax-string: #0a3069;
+  --syntax-builtin: #953800;
+  --syntax-comment: #5f6772;
+  --syntax-tag: #116329;
+  --syntax-addition: #116329;
+  --syntax-deletion: #82071e;
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -131,6 +145,20 @@
     --selection: #23468c;
     --find: #735d1e;
     --find-current: #b45309;
+    --callout-note: #4493f8;
+    --callout-tip: #3fb950;
+    --callout-important: #ab7df8;
+    --callout-warning: #d29922;
+    --callout-caution: #f85149;
+    --syntax-keyword: #ff7b72;
+    --syntax-title: #d2a8ff;
+    --syntax-constant: #79c0ff;
+    --syntax-string: #a5d6ff;
+    --syntax-builtin: #ffa657;
+    --syntax-comment: #8b949e;
+    --syntax-tag: #7ee787;
+    --syntax-addition: #aff5b4;
+    --syntax-deletion: #ffdcd7;
   }
 }
 
@@ -150,6 +178,20 @@
   --selection: #23468c;
   --find: #735d1e;
   --find-current: #b45309;
+  --callout-note: #4493f8;
+  --callout-tip: #3fb950;
+  --callout-important: #ab7df8;
+  --callout-warning: #d29922;
+  --callout-caution: #f85149;
+  --syntax-keyword: #ff7b72;
+  --syntax-title: #d2a8ff;
+  --syntax-constant: #79c0ff;
+  --syntax-string: #a5d6ff;
+  --syntax-builtin: #ffa657;
+  --syntax-comment: #8b949e;
+  --syntax-tag: #7ee787;
+  --syntax-addition: #aff5b4;
+  --syntax-deletion: #ffdcd7;
 }
 
 /* Dim and Dusk are softer dark themes for long reading (issue #6). Body text
@@ -175,6 +217,20 @@
   --find-current: #7a5317;
   --find-text: #e8e4dc;
   --quote-rule: #4a4f56;
+  --callout-note: #4f93ea;
+  --callout-tip: #57ab5a;
+  --callout-important: #a383ea;
+  --callout-warning: #c69026;
+  --callout-caution: #ec6b61;
+  --syntax-keyword: #f47067;
+  --syntax-title: #dcbdfb;
+  --syntax-constant: #6cb6ff;
+  --syntax-string: #96d0ff;
+  --syntax-builtin: #f69d50;
+  --syntax-comment: #909aa5;
+  --syntax-tag: #8ddb8c;
+  --syntax-addition: #b4f1b4;
+  --syntax-deletion: #ffd8d3;
 }
 
 .theme-swatch[data-swatch="dusk"],
@@ -196,6 +252,20 @@
   --find-current: #82561c;
   --find-text: #f1e9db;
   --quote-rule: #574c3f;
+  --callout-note: #4f93ea;
+  --callout-tip: #57ab5a;
+  --callout-important: #a383ea;
+  --callout-warning: #c69026;
+  --callout-caution: #ec6b61;
+  --syntax-keyword: #f47067;
+  --syntax-title: #dcbdfb;
+  --syntax-constant: #6cb6ff;
+  --syntax-string: #96d0ff;
+  --syntax-builtin: #f69d50;
+  --syntax-comment: #909aa5;
+  --syntax-tag: #8ddb8c;
+  --syntax-addition: #b4f1b4;
+  --syntax-deletion: #ffd8d3;
 }
 
 :root[data-theme="light"] {
@@ -466,6 +536,67 @@ button {
 
 .tab-strip::-webkit-scrollbar {
   display: none;
+}
+
+/* A newer release, when the update check is on (docs/update-check.md): one
+   quiet line under the toolbar, which the reader can dismiss. While it is
+   shown, reader.js sets --chrome-height to the header's measured height. */
+.update-bar {
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 13px;
+}
+
+.update-row {
+  display: flex;
+  min-height: 36px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-5);
+}
+
+.update-icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: var(--text-secondary);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.update-text,
+.update-command {
+  margin: 0;
+  color: var(--text-primary);
+  line-height: 1.45;
+}
+
+.update-command code {
+  font-family: var(--font-mono);
+  user-select: all;
+}
+
+/* Under the command: a package manager can lag behind GitHub. */
+.update-command-note {
+  display: block;
+  color: var(--text-secondary);
+}
+
+.update-actions {
+  display: flex;
+  margin-left: auto;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.update-open {
+  height: 30px;
+  padding: 0 var(--space-3);
+  color: var(--link);
+  font-size: 13px;
 }
 
 .tab {
@@ -781,6 +912,100 @@ button {
   transform: rotate(45deg);
 }
 
+/* The code copy button draws the same two sheets as the section button, in
+   the code block's top corner. "Copied" sits beside it in its own span. One
+   button serves every block: it lives in the zoomed column, outside the
+   article, and the page sets its holder to the border box of the block under
+   the pointer or with keyboard focus. */
+.copy-code-host {
+  position: absolute;
+}
+
+.copy-code {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--code-canvas);
+  color: var(--text-secondary);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+  transition: opacity var(--duration-short) var(--ease-standard);
+}
+
+.copy-code::before,
+.copy-code::after {
+  position: absolute;
+  width: 10px;
+  height: 12px;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+  content: "";
+}
+
+.copy-code::before {
+  top: 8px;
+  left: 6px;
+}
+
+.copy-code::after {
+  top: 5px;
+  left: 10px;
+  background: inherit;
+}
+
+.copy-code-host[data-shown] > .copy-code,
+.copy-code:focus-visible,
+.copy-code[data-copied] {
+  opacity: 1;
+}
+
+.copy-code-host[data-shown] > .copy-code {
+  pointer-events: auto;
+}
+
+.copy-code:hover {
+  background: var(--surface-muted);
+  color: var(--text-primary);
+}
+
+.copy-code[data-copied] {
+  color: var(--link);
+}
+
+.copy-code[data-copied]::before {
+  display: none;
+}
+
+.copy-code[data-copied]::after {
+  top: 5px;
+  left: 10px;
+  width: 7px;
+  height: 13px;
+  border-width: 0 2px 2px 0;
+  border-radius: 0;
+  background: transparent;
+  transform: rotate(45deg);
+}
+
+.copy-code-status {
+  position: absolute;
+  top: 12px;
+  right: 44px;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 20px;
+  pointer-events: none;
+  user-select: none;
+}
+
 @media (hover: none) {
   .copy-section {
     opacity: 0.6;
@@ -850,6 +1075,55 @@ button {
   margin-bottom: 0;
 }
 
+/* GitHub callouts: a coloured rule and title, the body in the normal text
+   style rather than the larger quote style. */
+.article .markdown-alert {
+  margin-top: 0;
+  margin-bottom: var(--space-5);
+  padding: var(--space-2) 0 var(--space-2) var(--space-5);
+  border-left: 4px solid var(--callout-color);
+  color: inherit;
+}
+
+.article .markdown-alert > :last-child {
+  margin-bottom: 0;
+}
+
+.article .markdown-alert-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  color: var(--callout-color);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.article .markdown-alert-title svg {
+  flex: none;
+  fill: currentColor;
+}
+
+.article .markdown-alert-note {
+  --callout-color: var(--callout-note);
+}
+
+.article .markdown-alert-tip {
+  --callout-color: var(--callout-tip);
+}
+
+.article .markdown-alert-important {
+  --callout-color: var(--callout-important);
+}
+
+.article .markdown-alert-warning {
+  --callout-color: var(--callout-warning);
+}
+
+.article .markdown-alert-caution {
+  --callout-color: var(--callout-caution);
+}
+
 .article code,
 .article pre {
   font-family: var(--font-mono);
@@ -876,6 +1150,122 @@ button {
 
 .article pre code {
   white-space: pre;
+}
+
+/* Syntax colours (highlight.js class names), from the theme's tokens. */
+.article .hljs-keyword,
+.article .hljs-doctag,
+.article .hljs-template-tag,
+.article .hljs-template-variable,
+.article .hljs-type,
+.article .hljs-variable.language_ {
+  color: var(--syntax-keyword);
+}
+
+.article .hljs-title,
+.article .hljs-title.class_,
+.article .hljs-title.function_ {
+  color: var(--syntax-title);
+}
+
+.article .hljs-attr,
+.article .hljs-attribute,
+.article .hljs-literal,
+.article .hljs-meta,
+.article .hljs-number,
+.article .hljs-operator,
+.article .hljs-variable,
+.article .hljs-selector-attr,
+.article .hljs-selector-class,
+.article .hljs-selector-id,
+.article .hljs-section {
+  color: var(--syntax-constant);
+}
+
+.article .hljs-regexp,
+.article .hljs-string,
+.article .hljs-meta .hljs-string {
+  color: var(--syntax-string);
+}
+
+.article .hljs-built_in,
+.article .hljs-symbol,
+.article .hljs-bullet {
+  color: var(--syntax-builtin);
+}
+
+.article .hljs-comment,
+.article .hljs-code,
+.article .hljs-formula {
+  color: var(--syntax-comment);
+}
+
+.article .hljs-name,
+.article .hljs-quote,
+.article .hljs-selector-tag,
+.article .hljs-selector-pseudo {
+  color: var(--syntax-tag);
+}
+
+.article .hljs-subst {
+  color: inherit;
+}
+
+.article .hljs-emphasis {
+  font-style: italic;
+}
+
+.article .hljs-strong {
+  font-weight: 600;
+}
+
+.article .hljs-addition {
+  color: var(--syntax-addition);
+}
+
+.article .hljs-deletion {
+  color: var(--syntax-deletion);
+}
+
+/* Footnotes, as GitHub shows them: small numbered references, and the notes
+   in a smaller list after a rule at the end of the document. */
+.article sup {
+  line-height: 0;
+}
+
+.article .footnote-ref,
+.article .footnote-backref {
+  padding: 0 0.1em;
+  text-decoration: none;
+}
+
+/* As for headings: the html scroll padding alone left a zoomed note under
+   the toolbar in Linux CI's Chrome, so the offset is divided by the zoom. */
+.article [id^="fn:"],
+.article [id^="fnref:"] {
+  scroll-margin-top: calc(var(--anchor-offset) / var(--reader-zoom));
+}
+
+.article .footnotes {
+  margin-top: var(--space-10);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 15px;
+}
+
+.article .footnotes ol {
+  margin-bottom: 0;
+}
+
+.article .footnotes li > p {
+  margin-bottom: var(--space-2);
+}
+
+/* Front matter (YAML at the top of a file), shown in the smaller text of the
+   footnotes so it reads as details about the document. */
+.article .front-matter {
+  font-size: 15px;
 }
 
 .article hr {
@@ -1427,6 +1817,19 @@ button {
   accent-color: var(--link);
 }
 
+.settings-note {
+  margin: var(--space-1) 0 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.settings-version {
+  margin: var(--space-5) 0 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
 .settings-zoom {
   display: flex;
   flex-wrap: wrap;
@@ -1539,6 +1942,7 @@ button {
 @media print {
   .chrome,
   .copy-section,
+  .copy-code-host,
   .expand-figure,
   .figure-viewer,
   .zoom-indicator,

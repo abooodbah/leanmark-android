@@ -34,6 +34,9 @@ public final class FixtureProvider extends ContentProvider {
     /** About 1 MiB: the "300-page" document used for memory and scrolling. */
     public static final long LARGE_BYTES = 1L * 1024 * 1024;
 
+    /** About 32 KiB of math.md, so the page scrolls: about 150 copies, 450 formulas. */
+    public static final long MATH_LONG_BYTES = 32L * 1024;
+
     /** Well past the 32 MiB limit, so a reader that stops at the limit visibly stops early. */
     public static final long HUGE_BYTES = 40L * 1024 * 1024;
 
@@ -139,7 +142,26 @@ public final class FixtureProvider extends ContentProvider {
             case "security.md":
             case "linked-document.md":
             case "long-outline.md":
+            case "math.md":
+            case "callouts.md":
+            case "footnotes.md":
+            case "code.md":
                 out.write(asset("fixtures/" + base));
+                break;
+            case "math-long.md":
+                // The desktop's math fixture again and again: a document long
+                // enough to scroll, with hundreds of formulas.
+                repeat(asset("fixtures/math.md"), MATH_LONG_BYTES, out);
+                break;
+            case "math-utf16.md":
+                // The math fixture as Windows Notepad saves "Unicode": UTF-16
+                // with a byte order mark, which is not UTF-8.
+                out.write(new byte[] {(byte) 0xFF, (byte) 0xFE});
+                out.write(new String(asset("fixtures/math.md"), StandardCharsets.UTF_8)
+                    .getBytes(StandardCharsets.UTF_16LE));
+                break;
+            case "math-huge.md":
+                repeat(asset("fixtures/math.md"), HUGE_BYTES, out);
                 break;
             case "notes.txt":
                 out.write(asset("fixtures/simple.md"));
@@ -158,6 +180,18 @@ public final class FixtureProvider extends ContentProvider {
                 break;
             default:
                 throw new FileNotFoundException(name);
+        }
+    }
+
+    /** {@code text} and a blank line, repeated until at least {@code minimum} bytes are written. */
+    private static void repeat(byte[] text, long minimum, Sink out) throws IOException {
+        byte[] part = Arrays.copyOf(text, text.length + 2);
+        part[text.length] = '\n';
+        part[text.length + 1] = '\n';
+        long written = 0;
+        while (written < minimum) {
+            out.write(part);
+            written += part.length;
         }
     }
 
