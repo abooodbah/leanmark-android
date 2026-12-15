@@ -20,7 +20,7 @@
   {"name": "Parse without math spans", "suite": "device", "tests": ["MathTest"],
    "file": "app/src/main/cpp/core/MarkdownCore.cpp",
    "old": "MD_DIALECT_GITHUB | MD_FLAG_NOHTML | MD_FLAG_LATEXMATHSPANS;", "new": "MD_DIALECT_GITHUB | MD_FLAG_NOHTML;"},
-  {"name": "Read footnote definitions as link references", "suite": "device", "tests": ["CalloutFootnoteTest"],
+  {"name": "Read footnote definitions as link references", "suite": "core",
    "file": "app/src/main/cpp/md4c/md4c.c",
    "old": "    if(CH(label_contents_beg) == _T('^'))\n        return FALSE;\n", "new": ""},
   {"name": "Never make callouts", "suite": "device", "tests": ["CalloutFootnoteTest"],

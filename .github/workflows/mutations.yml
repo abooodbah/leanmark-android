@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   jvm:
-    name: JVM mutations
+    name: JVM and core mutations
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -31,9 +31,13 @@ jobs:
         run: ./gradlew --no-daemon testDebugUnitTest
       - name: Mutations
         run: python3 scripts/mutations.py "${{ inputs.list }}" jvm | tee mutations.md
+      - name: Core mutations
+        # The desktop's core tests in native-tests/, built against the shipped
+        # copy of the core, as the CI build job runs them.
+        run: python3 scripts/mutations.py "${{ inputs.list }}" core | tee core-mutations.md
       - name: Summary
         if: always()
-        run: cat mutations.md | tee -a "$GITHUB_STEP_SUMMARY"
+        run: cat mutations.md core-mutations.md | tee -a "$GITHUB_STEP_SUMMARY"
 
   device:
     name: Device mutations (API 34)
