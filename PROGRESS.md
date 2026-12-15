@@ -202,10 +202,25 @@ Updated with every merge. The next session starts here.
   arm64 phone gets the Japanese strings. APK 2,686,918 to 2,687,638
   bytes, bundle 2,500,639 to 2,501,015 (run 49597225258).
   `mutations/japanese.json` has 9 entries; the PR gives the run.
+- The version in the settings sheet (PR #47), from desktop 0.10.0. The
+  host message names the app's version name, `BuildConfig.VERSION_NAME`,
+  and the end of the sheet shows "LeanMark" and the version in every
+  language. The page shows only a version of the form `1.2.3`, so a JVM
+  test checks the version name in `app/build.gradle.kts`. The desktop's
+  update check is not ported: the app has no network permission and
+  Google Play handles updates, so the host message has no `updateCheck`
+  and the page keeps its Updates group and update bar hidden.
+  `VersionTest` (4) opens files through `ACTION_VIEW` and checks the
+  line on a document, after rotation, on the start page, after scrolling
+  large.md, on the error pages for huge.md and a corrupt file, and in
+  Chinese and Japanese; `PhoneLayoutTest` checks the sheet with the line
+  at 320 dp. The APK stays 2,687,638 bytes; the bundle goes from
+  2,501,014 (main, run 49600818821) to 2,501,051 (run 49605620668).
+  `mutations/version.json` has 4 entries; the PR gives the run.
 
 ## In progress
 
-- 0.4.0, step 5: the version in the settings sheet.
+- 0.4.0, step 6: version 0.4.0 (versionCode 6) and the release.
 
 ## Plan for 0.4.0
 
