@@ -91,6 +91,20 @@ than widening the whole window:
 
 `leanmark_abcdefghijklmnopqrstuvwxyz_0123456789_ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz_0123456789`
 
+## Math, callouts and code colours
+
+$$\sum_{i=1}^{n} x_i^2 \le \left( \sum_{i=1}^{n} |x_i| \right)^2$$
+
+> [!NOTE]
+> Useful information.
+
+```js
+function greet(name) {
+  // Say hello.
+  return "Hello, " + name + 42;
+}
+```
+
 ---
 
 End of showcase.

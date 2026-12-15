@@ -20,7 +20,7 @@ import kotlin.math.roundToInt
  * 1180 px wide the page uses side columns for "On this page"; a document
  * with fewer than two second- or third-level headings has no outline, and
  * its text went into the 220 px outline column. simple.md has one such
- * heading, so no outline; showcase.md has eight.
+ * heading, so no outline; showcase.md has nine.
  *
  * CI also runs this class on a tablet emulator (pixel_tablet, 1280 by 800
  * dp), where landscape is wider than 1180 px without help.

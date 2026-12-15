@@ -33,5 +33,16 @@ adb shell am start-activity -W -n "$PKG/.MainActivity" -a android.intent.action.
   -d "$FIXTURES/$DOCUMENT" -t "$TYPE" --grant-read-uri-permission >/dev/null
 # Rendering under the emulator's software GPU is slow; wait for it to settle.
 sleep 15
+# The light capture shows the top of the showcase. The dark capture shows
+# its end, with a formula, a callout and code in colour (0.4.0): swipes
+# take it down, a dropped one does not matter, and End is a last push.
+if [ "$theme" = dark ]; then
+  for _ in $(seq 1 20); do
+    adb shell input swipe 540 1600 540 400 250
+    sleep 0.5
+  done
+  adb shell input keyevent KEYCODE_MOVE_END
+  sleep 5
+fi
 adb exec-out screencap -p > "screenshots/$theme.png"
 echo "captured screenshots/$theme.png"
