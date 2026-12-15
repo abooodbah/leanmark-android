@@ -153,6 +153,8 @@ class InterfaceLanguageTest {
             when {
                 trimmed == "en: {" -> table = "en"
                 trimmed == "\"zh-CN\": {" -> table = if ("hostMessages" in tables) "host" else "zh-CN"
+                // Desktop 0.9.0 adds a Japanese table after each Chinese one.
+                trimmed == "ja: {" -> table = if ("hostMessages" in tables) "host-ja" else "ja"
                 trimmed.startsWith("var hostMessages") -> tables["hostMessages"] = mutableMapOf()
                 else -> entry.find(line)?.let { match ->
                     tables.getOrPut(table) { mutableMapOf() }[match.groupValues[1]] = match.groupValues[2]
