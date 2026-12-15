@@ -106,8 +106,10 @@ this repository. `.gitignore` already excludes `*.jks`, `*.keystore` and
    bundle. Google keeps the app signing key; your key only proves uploads come
    from you.
 
-The bundle attached to a GitHub release is signed with CI's throwaway key,
-so build the one for Play yourself as above.
+The bundle attached to a GitHub release is signed with the release key, not
+an upload key, so it is not the one for Play. Build that one yourself as
+above, or run the "Play bundle" workflow, which signs it with the upload key
+from the repository's secrets and keeps it as a workflow artifact for 7 days.
 
 ## Store listing
 
