@@ -567,11 +567,21 @@ need a phone to verify, so they are not clear wins.
   interface, and text inside Mermaid diagrams, the store texts, the
   fastlane texts and the site are English.
 - The per-app language test needs Android 13, so it runs on API 34 only.
-- NightModeTest checks that the new colours show in less than half the
-  time the diagrams take to be drawn again. On API 34 it missed by a few
-  milliseconds twice with no change to that code (281 against 558 ms in
-  run 49543189744, 312 against 560 ms in run 49597225258), and passed on
-  the next run.
+- `NightModeTest.theNewColoursAreOnScreenBeforeTheDiagramsAreDrawnAgain`
+  checks that the new colours show in less than half the time the
+  diagrams take to be drawn again. The test came with PR #28 and was
+  already in v0.3.0. On the API 34 emulator it failed three times on
+  timing alone, with no change to that code, and passed on the next run:
+  - 281 against 558 ms, PR #42:
+    https://github.com/abooodbah/leanmark-android/actions/runs/49543189744/job/152537499235
+  - 312 against 560 ms, PR #44:
+    https://github.com/abooodbah/leanmark-android/actions/runs/49597225258/job/152730389516
+  - 312 against 586 ms, PR #53:
+    https://github.com/abooodbah/leanmark-android/actions/runs/49639288384/job/152881460711
+
+  The limit stays as it is for 0.4.0, and a timing failure of this test
+  is run again. A fix that keeps what the test checks can come after the
+  release.
 
 - On a phone held upright the three text widths look the same: the screen
   is narrower than the 720 px column. They differ in landscape, on tablets
