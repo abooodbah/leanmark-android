@@ -233,6 +233,11 @@ Updated with every merge. The next session starts here.
 - The 0.4.0 release commit (ec44765) measured against v0.3.0 once more
   after the merge, draft #51, run 49620065140: cold start, sizes, the math
   files' share, PSS and jank under "Measured numbers".
+- Play description for 0.4.0 (PR #55): the fastlane full description
+  names footnotes, callouts, math, code colours, the copy button on code
+  blocks, the version in the settings sheet and the Japanese interface,
+  and says the math fonts and code colours are part of the app. The short
+  description is unchanged. The Play listing itself is the maintainer's.
 
 ## In progress
 
@@ -246,6 +251,11 @@ Updated with every merge. The next session starts here.
   the "Play bundle" run are not done; both runs need the tag. The tag goes
   on ec4476586f0694ade28e365238f0a09f3896777f, the merge of #49, not on a
   later commit of main: see "Releasing 0.4.0" below.
+- The README, the site pages and the screenshots for 0.4.0 (PR #53). It
+  stays open until the 0.4.0 release exists, because the site deploys
+  from main and would describe a version that has no download yet. The
+  screenshots taken for it match the 0.3.0 ones pixel for pixel, so it
+  changes no images.
 
 ## Plan for 0.4.0
 
