@@ -227,6 +227,9 @@ Updated with every merge. The next session starts here.
   and 398 to 390 and 407 ms; large.md drawn 3,119 and 3,065 to 3,228 and
   3,383 ms (6.6% over the twelve rounds); total PSS after large.md
   402,199 and 400,507 to 404,047 and 405,080 KB.
+- The `screenshots` CI job also runs for head branches whose names
+  contain `-store-` (PR #50), so work branches with a fixed prefix can
+  take the store screenshots. Branches that start with `store` still do.
 
 ## In progress
 
