@@ -116,6 +116,17 @@ object Offline {
         return list.filter { it != ReaderAssets.ORIGIN + "/favicon.ico" }
     }
 
+    /**
+     * The refused requests for the page's own kind of files: scripts,
+     * stylesheets and fonts. A document's local pictures are refused by
+     * design and are not counted.
+     */
+    fun blockedPageFiles(scenario: ActivityScenario<MainActivity>): List<String> =
+        blocked(scenario).filter { url ->
+            val path = url.substringBefore('?')
+            path.endsWith(".js") || path.endsWith(".css") || path.endsWith(".woff2") || "/vendor/" in path || "/fonts/" in path
+        }
+
     /** Resources the page loaded from anywhere but the reader origin, joined by spaces. */
     const val OTHER_ORIGINS = """performance.getEntriesByType('resource')
         .map(function (entry) { return entry.name; })

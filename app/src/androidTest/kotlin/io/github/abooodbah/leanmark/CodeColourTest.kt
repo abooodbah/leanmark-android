@@ -82,7 +82,8 @@ class CodeColourTest {
         assertEquals(coloured, (Reader.js(scenario, "document.querySelectorAll('#article pre code.hljs').length") as Number).toLong())
         scenario.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }
         Reader.waitFor(scenario, "window.innerWidth < window.innerHeight")
-        assertEquals(emptyList<String>(), Offline.blocked(scenario))
+        // The repeated files' own pictures are refused, as every local image is.
+        assertEquals(emptyList<String>(), Offline.blockedPageFiles(scenario))
     }
 
     @Test
