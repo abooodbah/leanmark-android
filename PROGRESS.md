@@ -230,8 +230,16 @@ Updated with every merge. The next session starts here.
 
 ## In progress
 
-- The v0.4.0 tag, the release and its files, and the Play bundle run:
-  see "Releasing 0.4.0" below.
+- The v0.4.0 tag, the release and its files, and the Play bundle run.
+  Version 0.4.0 is merged (PR #49, ec44765) but not tagged: this session
+  could not create the tag. `git push origin v0.4.0` failed with "error:
+  RPC failed; HTTP 403 curl 22 The requested URL returned error: 403",
+  and the REST call `POST repos/abooodbah/leanmark-android/git/tags` with
+  "Write access to this GitHub API path is not permitted through this
+  proxy. (HTTP 403)". So the GitHub release, the "Release files" run and
+  the "Play bundle" run are not done; both runs need the tag. The tag goes
+  on ec4476586f0694ade28e365238f0a09f3896777f, the merge of #49, not on a
+  later commit of main: see "Releasing 0.4.0" below.
 
 ## Plan for 0.4.0
 
@@ -349,10 +357,11 @@ size is measured in step 2.
 
 ## Releasing 0.4.0
 
-After the version bump is merged, from a clone of main at that commit:
+From a clone of main. The tag goes on the merge of the version bump
+(#49), whatever main has merged since:
 
 ```sh
-git tag -a v0.4.0 -F docs/releases/v0.4.0.md
+git tag -a v0.4.0 -F docs/releases/v0.4.0.md ec4476586f0694ade28e365238f0a09f3896777f
 git push origin v0.4.0
 gh release create v0.4.0 --draft --title "LeanMark for Android 0.4.0" --notes-file docs/releases/v0.4.0.md
 gh workflow run release.yml -f tag=v0.4.0
