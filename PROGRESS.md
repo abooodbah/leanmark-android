@@ -43,7 +43,9 @@ Updated with every merge. The next session starts here.
   appears is retried, up to three times (PR #37); CodeCopyTest waits for
   the page to stop moving before it picks a block (PR #43) and taps a
   block again, up to three times, when its copy button does not show
-  (PR #46).
+  (PR #46). On the API 26 emulator, VersionTest and PhoneLayoutTest wait
+  for reader.js to show the start page, not only for its pane, before
+  they use it (PR #56).
 - 0.2.0 plan (PR #15), below.
 - Smaller APK: the native library exports only its JNI entry points (PR
   #17, APK 4,103,101 to 2,253,125 bytes) and the APK carries no Kotlin
