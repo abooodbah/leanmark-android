@@ -55,7 +55,7 @@ expect() {
 }
 row() {
   if ! grep -qE "^\| $1 \| [0-9][^|]* \| [0-9][^|]* \|$" "$work/table.md"; then
-    echo "FAIL: no row with a number for each build: $1"
+    echo "FAIL: no row with a number for each build: ${1//\\/}"
     failed=1
   fi
 }
@@ -71,6 +71,14 @@ row "The same, timed second in its round \(ms, median of 1\)"
 row "large.md drawn after a cold start \(ms, median of 2\)"
 row "large.md drawn after a cold start, lowest to highest \(ms\)"
 row "\*\*Total PSS, app and renderer\*\* \(KB, median of 2\)"
+
+# Each build is timed first in half of the rounds only if they are even.
+for name in ROUNDS LARGE_ROUNDS; do
+  if ! grep -qE "^$name=\\\$\\{$name:-[0-9]*[02468]\\}$" "$here/measure.sh"; then
+    echo "FAIL: $name does not default to an even number"
+    failed=1
+  fi
+done
 
 if [ "$failed" != 0 ]; then
   echo "Calls: $calls"
