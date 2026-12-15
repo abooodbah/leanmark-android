@@ -537,4 +537,44 @@
     ".outline-sheet-header .outline-label { margin: 0; }" +
     ".outline-sheet a { padding-top: 11px; padding-bottom: 11px; font-size: 15px; }";
   document.head.appendChild(outlineStyle);
+
+  // WebView 69 (the Android 8 images) leaves the toolbar's offset out when a
+  // link in the page goes to an inline target, such as the reference a
+  // footnote's back link returns to: that line ends up under the toolbar.
+  // Once the WebView has scrolled, a target at the top edge that is under
+  // the toolbar is moved down below it. Newer WebViews place it right, and
+  // then nothing moves.
+  function keepBelowToolbar(hash) {
+    var id;
+    try {
+      id = decodeURIComponent(String(hash || "").replace(/^#/, ""));
+    } catch (_error) {
+      return;
+    }
+    var target = id ? document.getElementById(id) : null;
+    var chrome = document.querySelector(".chrome");
+    if (!target || !chrome) {
+      return;
+    }
+    var top = target.getBoundingClientRect().top;
+    var bottom = chrome.getBoundingClientRect().bottom;
+    if (top >= -1 && top < bottom - 1) {
+      window.scrollBy(0, top - bottom);
+    }
+  }
+
+  document.addEventListener("click", function (event) {
+    var link = event.target && event.target.closest
+      ? event.target.closest("a[href^='#']")
+      : null;
+    if (link) {
+      var hash = link.getAttribute("href");
+      requestAnimationFrame(function () {
+        keepBelowToolbar(hash);
+      });
+    }
+  });
+  window.addEventListener("hashchange", function () {
+    keepBelowToolbar(location.hash);
+  });
 }());
