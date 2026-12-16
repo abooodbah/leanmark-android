@@ -240,6 +240,18 @@ Updated with every merge. The next session starts here.
   blocks, the version in the settings sheet and the Japanese interface,
   and says the math fonts and code colours are part of the app. The short
   description is unchanged. The Play listing itself is the maintainer's.
+- The README and the site for 0.4.0 (PR #53): the site names math,
+  callouts, footnotes, code colours, the code block copy button and the
+  Japanese interface, and says the math fonts and code colours are part
+  of the app. The README now says the bundle on a GitHub release is
+  signed with the release key, and that the "Play bundle" workflow makes
+  the one for Play. showcase.md ends with a formula, a callout and code
+  in colour, taken from the desktop's math.md, callouts.md and code.md
+  fixtures, and the dark screenshot shows that end; the light one still
+  shows the top. The no-math KaTeX test opens code.md instead; a new
+  MathTest case checks that the showcase's formula is drawn and that only
+  its local picture is refused. The phone layout check skips the MathML
+  that KaTeX keeps for screen readers.
 
 ## In progress
 
@@ -254,11 +266,6 @@ Updated with every merge. The next session starts here.
   the "Play bundle" run are not done; both runs need the tag. The tag goes
   on ec4476586f0694ade28e365238f0a09f3896777f, the merge of #49, not on a
   later commit of main: see "Releasing 0.4.0" below.
-- The README, the site pages and the screenshots for 0.4.0 (PR #53). It
-  stays open until the 0.4.0 release exists, because the site deploys
-  from main and would describe a version that has no download yet. The
-  screenshots taken for it match the 0.3.0 ones pixel for pixel, so it
-  changes no images.
 
 ## Plan for 0.4.0
 

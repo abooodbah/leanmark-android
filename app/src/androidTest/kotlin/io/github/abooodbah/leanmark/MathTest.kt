@@ -55,9 +55,23 @@ class MathTest {
     }
 
     @Test
-    fun aDocumentWithoutMathDoesNotLoadKatex() = Reader.open("showcase.md").use { scenario ->
+    fun aDocumentWithoutMathDoesNotLoadKatex() = Reader.open("code.md").use { scenario ->
+        // code.md has "$HOME" in a code block and code in colour, but no math.
         Reader.waitForDocument(scenario)
         assertEquals(false, Reader.js(scenario, KATEX_LOADED))
+        // The page asks for nothing the app does not serve.
+        assertEquals(emptyList<String>(), Offline.blocked(scenario))
+        assertEquals("", Reader.js(scenario, Offline.OTHER_ORIGINS))
+    }
+
+    @Test
+    fun theShowcaseFormulaIsDrawnAndOnlyItsLocalPictureIsRefused() = Reader.open("showcase.md").use { scenario ->
+        Reader.waitForDocument(scenario)
+        Reader.waitFor(scenario, MATH_READY)
+        assertEquals(1L, count(scenario, "#article .katex"))
+        assertEquals(1L, count(scenario, "#article .katex-display"))
+        assertEquals(0L, count(scenario, "#article .katex-error"))
+        Reader.waitFor(scenario, KATEX_FONT_LOADED)
         // The page asks for nothing the app does not serve. The showcase's
         // picture of a file next to it is refused, as every local image is.
         assertEquals(listOf(ReaderAssets.ORIGIN + "/assets/local-architecture.svg"), Offline.blocked(scenario))
