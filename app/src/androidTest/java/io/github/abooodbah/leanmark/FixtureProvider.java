@@ -22,7 +22,9 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Serves test documents through pipes, as many real providers do, so the app
  * cannot rely on seeking or on a file path. Names ending in "-nosize" report no
- * size, like providers that stream from the network or an archive.
+ * size, like providers that stream from the network or an archive. Names
+ * ending in "-strict" refuse a query with a column they do not have, as some
+ * providers do.
  *
  * <p>Written in Java on purpose: Android runs this provider in the test
  * package's own process, where the Kotlin standard library is missing because
@@ -50,6 +52,7 @@ public final class FixtureProvider extends ContentProvider {
     public static final long HUGE_BYTES = 40L * 1024 * 1024;
 
     private static final ConcurrentHashMap<String, Long> WRITTEN = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<String, Integer> QUERIES = new ConcurrentHashMap<>();
 
     public static Uri uri(String name) {
         return Uri.parse("content://" + AUTHORITY + "/" + name);
@@ -73,6 +76,7 @@ public final class FixtureProvider extends ContentProvider {
     @Override
     public Cursor query(Uri uri, String[] projection, String selection, String[] selectionArgs, String sortOrder) {
         String name = name(uri);
+        QUERIES.merge(name, 1, Integer::sum);
         String[] columns = projection != null
             ? projection
             : new String[] {OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE};
@@ -80,13 +84,15 @@ public final class FixtureProvider extends ContentProvider {
         for (int i = 0; i < columns.length; i++) {
             if (OpenableColumns.DISPLAY_NAME.equals(columns[i])) {
                 // "-edited" and "-other" are other contents under the same name.
-                row[i] = name.replace("-nosize", "").replace("-edited", "").replace("-other", "");
+                row[i] = name.replace("-nosize", "").replace("-strict", "").replace("-edited", "").replace("-other", "");
             } else if (OpenableColumns.SIZE.equals(columns[i])) {
                 try {
                     row[i] = name.contains("-nosize") ? null : sizeOf(name);
                 } catch (IOException e) {
                     throw new IllegalArgumentException(name, e);
                 }
+            } else if (name.contains("-strict")) {
+                throw new IllegalArgumentException("Invalid column " + columns[i]);
             }
         }
         MatrixCursor cursor = new MatrixCursor(columns);
@@ -122,9 +128,18 @@ public final class FixtureProvider extends ContentProvider {
         return pipe[0];
     }
 
-    /** "written": how many bytes the last stream of arg delivered, or -1 while it runs. */
+    /**
+     * "written": how many bytes the last stream of arg delivered, or -1 while
+     * it runs. "queries": how often arg was queried since the last such call.
+     */
     @Override
     public Bundle call(String method, String arg, Bundle extras) {
+        if ("queries".equals(method) && arg != null) {
+            Integer count = QUERIES.remove(arg);
+            Bundle queries = new Bundle();
+            queries.putInt("count", count == null ? 0 : count);
+            return queries;
+        }
         if (!"written".equals(method) || arg == null) return null;
         Bundle result = new Bundle();
         Long bytes = WRITTEN.get(arg);
@@ -145,7 +160,7 @@ public final class FixtureProvider extends ContentProvider {
     }
 
     private void write(String name, Sink out) throws IOException {
-        String base = name.replace("-nosize", "");
+        String base = name.replace("-nosize", "").replace("-strict", "");
         switch (base) {
             case "simple.md":
             case "showcase.md":

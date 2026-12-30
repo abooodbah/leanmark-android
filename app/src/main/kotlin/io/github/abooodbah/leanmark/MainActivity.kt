@@ -102,6 +102,8 @@ class MainActivity : Activity() {
     /** What a document looked like when it was opened, to notice changes on return. */
     private data class Stamp(val size: Long?, val modified: Long?)
 
+    private class Details(val name: String?, val size: Long?, val modified: Long?)
+
     private lateinit var root: ReaderFrame
     private lateinit var prefs: SharedPreferences
     private val main = Handler(Looper.getMainLooper())
@@ -291,8 +293,11 @@ class MainActivity : Activity() {
         val generation = ++loads
         loading = true
         worker.execute {
-            val result = load(next)
-            val nextStamp = stampOf(next)
+            // Asked before the file is read, so a change during the read is
+            // noticed on return.
+            val details = details(next)
+            val result = load(next, details)
+            val nextStamp = stampOf(next, details)
             main.post {
                 if (generation != loads || isDestroyed) return@post
                 loading = false
@@ -303,10 +308,10 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun load(next: Source): Shown {
-        val name = displayName(next)
+    private fun load(next: Source, details: Details): Shown {
+        val name = displayName(next, details)
         return try {
-            val bytes = readBytes(next)
+            val bytes = readBytes(next, details)
             phase("file read")
             val fields = MarkdownCore.renderFields(bytes)
             phase("rendered")
@@ -327,48 +332,60 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun readBytes(from: Source): ByteArray = when (from) {
+    private fun readBytes(from: Source, details: Details): ByteArray = when (from) {
         is Source.FromText -> from.bytes
         is Source.FromUri -> {
             // Only content URIs carry a grant from the sending app. Paths and
             // other schemes would read with this app's own access instead.
             if (from.uri.scheme != "content") throw SecurityException("not a content URI")
-            val size = querySize(from.uri) ?: -1
+            val size = details.size ?: -1
             val input = contentResolver.openInputStream(from.uri) ?: throw IOException("no stream")
             input.use { DocumentReader.readLimited(it, DocumentReader.MAX_BYTES, size) }
         }
     }
 
-    private fun displayName(from: Source): String = when (from) {
+    /**
+     * What the file's provider says about it, all in one query: each query is
+     * a call to another app, and a cloud provider may ask its server. A
+     * provider that refuses a column it does not know is asked for each.
+     */
+    private fun details(from: Source): Details {
+        val uri = (from as? Source.FromUri)?.uri ?: return Details(null, null, null)
+        val columns = arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE, DocumentsContract.Document.COLUMN_LAST_MODIFIED)
+        return try {
+            query(uri, columns)
+        } catch (error: Exception) {
+            val each = columns.map { column ->
+                try {
+                    query(uri, arrayOf(column))
+                } catch (error: Exception) {
+                    Details(null, null, null)
+                }
+            }
+            Details(each[0].name, each[1].size, each[2].modified)
+        }
+    }
+
+    private fun query(uri: Uri, columns: Array<String>): Details =
+        contentResolver.query(uri, columns, null, null, null)?.use { cursor ->
+            if (!cursor.moveToFirst()) return@use null
+            fun index(column: String) = cursor.getColumnIndex(column).takeIf { it >= 0 && !cursor.isNull(it) }
+            Details(
+                index(OpenableColumns.DISPLAY_NAME)?.let(cursor::getString)?.takeIf { it.isNotBlank() },
+                index(OpenableColumns.SIZE)?.let(cursor::getLong),
+                index(DocumentsContract.Document.COLUMN_LAST_MODIFIED)?.let(cursor::getLong),
+            )
+        } ?: Details(null, null, null)
+
+    private fun displayName(from: Source, details: Details): String = when (from) {
         is Source.FromText -> from.name
-        is Source.FromUri -> queryString(from.uri, OpenableColumns.DISPLAY_NAME)
+        is Source.FromUri -> details.name
             ?: from.uri.lastPathSegment?.substringAfterLast('/')?.takeIf { it.isNotBlank() }
             ?: strings.getString(R.string.untitled)
     }
 
-    private fun querySize(uri: Uri): Long? = queryLong(uri, OpenableColumns.SIZE)
-
-    private fun stampOf(from: Source): Stamp? = (from as? Source.FromUri)?.let {
-        Stamp(querySize(it.uri), queryLong(it.uri, DocumentsContract.Document.COLUMN_LAST_MODIFIED))
-    }
-
-    private fun queryString(uri: Uri, column: String): String? = try {
-        contentResolver.query(uri, arrayOf(column), null, null, null)?.use { cursor ->
-            val index = cursor.getColumnIndex(column)
-            if (index >= 0 && cursor.moveToFirst() && !cursor.isNull(index)) cursor.getString(index) else null
-        }?.takeIf { it.isNotBlank() }
-    } catch (error: Exception) {
-        null
-    }
-
-    private fun queryLong(uri: Uri, column: String): Long? = try {
-        contentResolver.query(uri, arrayOf(column), null, null, null)?.use { cursor ->
-            val index = cursor.getColumnIndex(column)
-            if (index >= 0 && cursor.moveToFirst() && !cursor.isNull(index)) cursor.getLong(index) else null
-        }
-    } catch (error: Exception) {
-        null
-    }
+    private fun stampOf(from: Source, details: Details): Stamp? =
+        (from as? Source.FromUri)?.let { Stamp(details.size, details.modified) }
 
     /** Reloads when the file's provider reports a new size or time since it was opened. */
     private fun reloadIfChanged() {
@@ -376,7 +393,7 @@ class MainActivity : Activity() {
         val before = stamp ?: return
         if (loading || shown !is Shown.Document) return
         worker.execute {
-            val now = stampOf(current)
+            val now = stampOf(current, details(current))
             main.post {
                 if (source == current && now != null && now != before &&
                     (now.size != null || now.modified != null)
@@ -669,7 +686,7 @@ class MainActivity : Activity() {
             var problem: String? = null
             var stale = false
             try {
-                val bytes = readBytes(from)
+                val bytes = readBytes(from, details(from))
                 text = String(
                     MarkdownCore.extractSection(bytes, command.headingIndex, command.headingCount),
                     Charsets.UTF_8,

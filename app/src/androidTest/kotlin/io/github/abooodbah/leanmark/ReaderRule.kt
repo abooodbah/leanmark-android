@@ -192,6 +192,10 @@ object Reader {
         instrumentation.waitForIdleSync()
     }
 
+    /** How often the fixture provider was queried for [name] since the last call. */
+    fun queries(name: String): Int =
+        context.contentResolver.call(FixtureProvider.uri(name), "queries", name, null)!!.getInt("count")
+
     /** Bytes the fixture provider delivered for its last stream of [name]. */
     fun written(name: String): Long {
         val deadline = SystemClock.uptimeMillis() + 15_000
