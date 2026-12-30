@@ -217,14 +217,20 @@ class PlacesTest {
     private companion object {
         const val NAME = "long-outline.md"
 
-        /** The first block below the toolbar, with the text its file has. */
+        /**
+         * The first block below the toolbar, with the text its file has.
+         * It is found by what is on screen: a WebView before version 128
+         * gives the boxes of zoomed elements in unzoomed pixels.
+         */
         const val TOP_TEXT = """(function () {
             var line = document.querySelector('.chrome').getBoundingClientRect().bottom;
-            var blocks = Array.prototype.slice.call(document.getElementById('article').children);
-            var top = blocks.filter(function (block) {
-              return block.getBoundingClientRect().bottom > line + 1;
-            })[0];
-            return top ? top.textContent.slice(0, 80) : '';
+            var article = document.getElementById('article');
+            for (var y = line + 2; y < window.innerHeight; y += 2) {
+              var node = document.elementFromPoint(window.innerWidth / 2, y);
+              while (node && node.parentNode !== article) node = node.parentNode;
+              if (node) return node.textContent.slice(0, 80);
+            }
+            return '';
           })()"""
     }
 }
