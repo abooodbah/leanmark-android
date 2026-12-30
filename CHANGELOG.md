@@ -15,6 +15,9 @@ The reader page and the Markdown core from the desktop's next version.
   are saved, on the phone, for the last 1,000 files. "Forget all reading
   positions" in the settings sheet removes them. The rules are in
   `docs/reading-positions.md`.
+- Russian interface, from desktop 0.13.0. The app shows it when the phone's
+  language is Russian, and the Language choice lists Русский. The app's own
+  messages are Russian where the desktop has them and English otherwise.
 
 ### Changed
 

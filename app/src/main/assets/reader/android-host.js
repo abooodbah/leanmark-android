@@ -282,15 +282,6 @@
     return node ? node.getAttribute("aria-label") : fallback;
   }
 
-  // The reader page has Russian (desktop 0.13.0). The app's own strings do
-  // not, so the Language choice leaves it out.
-  document.addEventListener("DOMContentLoaded", function () {
-    var russian = document.querySelector("input[name=settings-language][value=ru]");
-    if (russian) {
-      russian.parentNode.remove();
-    }
-  });
-
   // The settings panel lists keyboard shortcuts on the desktop. Phones have
   // no keyboard, so the Android panel holds only theme, text width,
   // language and zoom, and the button is named after the panel's title. A

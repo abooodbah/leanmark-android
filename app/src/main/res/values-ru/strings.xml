@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Russian from desktop LeanMark 0.13.0 and later (assets/reader.js), word
+     for word, for the app's strings whose English the desktop translates.
+     Android uses these for ru and every Russian region. -->
+<resources>
+    <string name="cannot_parse">LeanMark не смог разобрать этот документ Markdown.</string>
+    <string name="too_large">Этот файл больше предела безопасности LeanMark в 32 MB. Чтобы посмотреть исходный текст, откройте его в редакторе.</string>
+    <string name="open_before_copying">Откройте документ, прежде чем копировать.</string>
+    <string name="copy_failed">LeanMark не смог скопировать в буфер обмена.</string>
+    <string name="places_not_cleared">LeanMark не удалось удалить места чтения.</string>
+</resources>

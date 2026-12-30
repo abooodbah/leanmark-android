@@ -4,7 +4,7 @@ A read-only viewer for Markdown files on Android. It is the Android companion
 to the desktop app at https://github.com/abooodbah/leanmark and shows
 documents with the same reader page.
 
-The interface is in English, Simplified Chinese or Japanese. It follows the
+The interface is in English, Simplified Chinese, Japanese or Russian. It follows the
 phone's language, or the Language choice in the settings sheet.
 
 Work in progress. On Google Play it is in a closed test and not yet public.
