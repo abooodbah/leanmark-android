@@ -15,6 +15,12 @@ on:
 permissions:
   contents: read
 
+# bash with pipefail: a script that stops halfway fails its step, also
+# with tee behind it.
+defaults:
+  run:
+    shell: bash
+
 jobs:
   jvm:
     name: JVM and core mutations
@@ -84,7 +90,8 @@ jobs:
           cores: 4
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
-          script: python3 scripts/mutations.py "${{ inputs.list }}" device | tee mutations.md
+          # This action runs its script with sh, which has no pipefail.
+          script: python3 scripts/mutations.py "${{ inputs.list }}" device > mutations.md
       - name: Summary
         if: always()
         run: cat mutations.md | tee -a "$GITHUB_STEP_SUMMARY"

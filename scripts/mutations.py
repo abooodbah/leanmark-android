@@ -15,6 +15,7 @@ is a Markdown table on standard output."""
 
 import json
 import pathlib
+import re
 import subprocess
 import sys
 import xml.etree.ElementTree as ElementTree
@@ -57,7 +58,10 @@ def script_failures(script):
 def failures(results):
     found = []
     for path in sorted((ROOT / results).rglob("TEST-*.xml")):
-        suite = ElementTree.parse(path).getroot()
+        # A failure message can hold control characters that XML does not
+        # allow, such as the bytes of a damaged file in PlacesTest.
+        text = re.sub(r"&#(x[0-9a-fA-F]+|[0-9]+);", "?", path.read_text(encoding="utf-8", errors="replace"))
+        suite = ElementTree.fromstring(re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]", "?", text))
         for case in suite.iter("testcase"):
             if case.find("failure") is not None or case.find("error") is not None:
                 found.append(f"{(case.get('classname') or suite.get('name')).split('.')[-1]}.{case.get('name')}")
