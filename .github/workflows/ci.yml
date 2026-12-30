@@ -9,6 +9,9 @@ on:
       measure_base:
         description: A commit or branch to measure this branch against. Runs only the budgets job.
         default: ""
+      measure_rounds:
+        description: Rounds of three cold starts with simple.md in the budgets job, an even number.
+        default: "10"
       positions_before:
         description: A commit or branch to capture the reading positions of, before and after. Runs only that job.
         default: ""
@@ -356,6 +359,8 @@ jobs:
           fi
 
       - name: Measure
+        env:
+          ROUNDS: ${{ inputs.measure_rounds || '10' }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
