@@ -226,6 +226,7 @@ public final class FixtureProvider extends ContentProvider {
                 out.write(new String(asset("fixtures/showcase.md"), StandardCharsets.UTF_8)
                     .getBytes(Charset.forName("windows-1252")));
                 break;
+            case "large-top.md": // The same file under a name no place is kept for.
             case "large.md":
                 repeatReal(LARGE_BYTES, out);
                 break;
