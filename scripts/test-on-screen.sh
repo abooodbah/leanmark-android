@@ -28,14 +28,16 @@ mkdir "$work/pictures"
 python3 - "$work/pictures" <<'PY'
 import struct, sys
 import numpy
-def save(name, boxes, bar=0):
+def save(name, boxes, bar=0, tools=True):
     image = numpy.full((2400, 1080, 4), 250, numpy.uint8)
     image[:60] = bar  # The status bar, which does not count.
     for top, bottom, left, right in boxes:
         image[top:bottom, left:right] = 10
+    if tools:
+        image[100:200, 50:300] = 10  # The toolbar.
     open(sys.argv[1] + "/" + name, "wb").write(struct.pack("<4I", 1080, 2400, 1, 1) + image.tobytes())
 text = [(400, 460, 50, 900), (600, 640, 50, 900)]
-save("blank", [])
+save("blank", [], tools=False)
 save("start", [(480, 580, 50, 1000), (700, 760, 50, 800)])
 save("text", text)
 save("more", text + [(1500, 1600, 50, 60)])
@@ -70,12 +72,13 @@ for order in rounds.values():
                      "time large.md" if entry == "branch-place" else "time large-top.md"]
 if [call for call in calls if call] != expected:
     bad.append("a start used another build or file than its entry names")
-if not all(" text 400 settled 700 " in line for line in lines if line.startswith("start ")):
-    bad.append("text is not 400 ms or settled is not 700 ms: " + lines[0])
+if not all(" toolbar 200 text 400 settled 700 " in line for line in lines if line.startswith("start ")):
+    bad.append("toolbar is not 200 ms, text is not 400 ms or settled is not 700 ms: " + lines[0])
 for line in bad:
     print("FAIL: " + line)
 sys.exit(bool(bad))
 PY
 grep -qF '| large.md, first text of the document | 400 (400 to 400), n=4 | 400 (400 to 400), n=4 | 400 (400 to 400), n=4 | 400 (400 to 400), n=4 |' "$work/table.md" || fail "the table lacks the medians"
+grep -qF '| large.md, starts with the start page first | 4 of 4 | 4 of 4 | 4 of 4 | 4 of 4 |' "$work/table.md" || fail "the table does not count the start pages"
 if [ "$failed" = 1 ]; then cat "$work/table.md" "$work/log"; exit 1; fi
 echo "measure-on-screen.sh: every entry in every position, and the times are read right."

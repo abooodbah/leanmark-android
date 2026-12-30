@@ -3,7 +3,9 @@
     python3 scripts/on-screen-times.py start FOLDER       one start, after its captures
     python3 scripts/on-screen-times.py table CAPTURES     the medians of all starts
 
-Two times per start, both the beginning of a capture:
+Three times per start, each the beginning of a capture:
+  toolbar  the first capture with anything in the toolbar. Earlier than text
+           when the start page was painted before the document.
   text     the first capture that shows the document's text. A capture shows
            it when at least half of the ink of the settled page, below the
            toolbar, has ink in the same place. The start page, which WebView can
@@ -32,10 +34,10 @@ def picture(path):
     return numpy.frombuffer(data, numpy.uint8, offset=16).reshape(height, width, 4)[:, :, :3]
 
 
-def ink(image):
-    """Where the page differs from its background, below the toolbar."""
+def ink(image, top=TOOLBAR, bottom=-NAVIGATION):
+    """Where a part of the picture, by default the page below the toolbar, differs from its background."""
     import numpy
-    page = image[TOOLBAR:-NAVIGATION].astype(numpy.int16)
+    page = image[top:bottom].astype(numpy.int16)
     background = numpy.median(page.reshape(-1, 3), axis=0)
     return (abs(page - background) > 60).any(axis=2)
 
@@ -59,16 +61,19 @@ def start(folder):
     pictures = {name: picture(folder / "pictures" / name) for name in {name for _, name in captures}}
     last = pictures[captures[-1][1]]
     page = ink(last)
-    share, same = {}, {}
+    bar = ink(last, STATUS_BAR, TOOLBAR)
+    share, same, tools = {}, {}, {}
     for name, image in pictures.items():
         if image.shape != last.shape:
-            share[name], same[name] = 0, False
+            share[name], same[name], tools[name] = 0, False, 0
             continue
         share[name] = (ink(image) & page).sum() / max(1, page.sum())
+        tools[name] = (ink(image, STATUS_BAR, TOOLBAR) & bar).sum() / max(1, bar.sum())
         same[name] = bool((image[STATUS_BAR:] == last[STATUS_BAR:]).all())
     text, settled = times(captures, share, same)
+    toolbar = next((at for at, name in captures if tools[name] >= 0.5), None)
     gap = statistics.median(b[0] - a[0] for a, b in zip(captures, captures[1:]))
-    print(f"{lines[0]} text {text or 'NA'} settled {settled or 'NA'} every {gap:.0f} pictures {len(pictures)}")
+    print(f"{lines[0]} toolbar {toolbar or 'NA'} text {text or 'NA'} settled {settled or 'NA'} every {gap:.0f} pictures {len(pictures)}")
     seen, path = set(), []
     for at, name in captures:
         if name not in seen:
@@ -91,14 +96,14 @@ def start(folder):
 def table(path):
     found = {}
     for line in path.read_text().split("\n"):
-        match = re.match(r"start (\d+) (\S+) (\S+) text (\S+) settled (\S+) every (\d+)", line)
+        match = re.match(r"start (\d+) (\S+) (\S+) toolbar (\S+) text (\S+) settled (\S+) every (\d+)", line)
         if match:
-            _, entry, name, text, settled, gap = match.groups()
-            for what, value in (("text", text), ("settled", settled), ("gap", gap)):
+            _, entry, name, toolbar, text, settled, gap = match.groups()
+            for what, value in (("toolbar", toolbar), ("text", text), ("settled", settled), ("gap", gap)):
                 found.setdefault((name, what), {}).setdefault(entry, []).append(None if value == "NA" else int(value))
     print("| On the screen, ms from the start command: median (lowest to highest) | " + " | ".join(ENTRIES) + " |")
     print("| --- |" + " ---: |" * len(ENTRIES))
-    names = {"text": "first text of the document", "settled": "nothing changes any more", "gap": "time between captures"}
+    names = {"toolbar": "toolbar", "text": "first text of the document", "settled": "nothing changes any more", "gap": "time between captures"}
     for (name, what), entries in found.items():
         cells = []
         for entry in ENTRIES:
@@ -107,6 +112,12 @@ def table(path):
             cells.append((f"{statistics.median(values):.0f} ({min(values)} to {max(values)}), n={len(values)}" if values else "NA")
                          + (f", {missing} missing" if missing else ""))
         print(f"| {name}, {names[what]} | " + " | ".join(cells) + " |")
+        if what == "text":
+            cells = []
+            for entry in ENTRIES:
+                pairs = list(zip(entries.get(entry, []), found[(name, "toolbar")].get(entry, [])))
+                cells.append(f"{sum(1 for text, toolbar in pairs if text and toolbar and toolbar < text)} of {len(pairs)}")
+            print(f"| {name}, starts with the start page first | " + " | ".join(cells) + " |")
 
 
 if __name__ == "__main__":
