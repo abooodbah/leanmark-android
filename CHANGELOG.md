@@ -25,7 +25,11 @@ The reader page and the Markdown core from the desktop's next version.
   thousands of footnotes open faster and use less memory.
 - Documents with many Mermaid diagrams finish drawing sooner. A diagram is
   measured apart from the document, so the document is not laid out again
-  for each label.
+  for each label. The colours of search matches are set only on the elements
+  that hold a match, which makes every long document open sooner and use less
+  memory.
+- Opening a file asks the app that shares it once for its name, size and
+  time, not four times.
 
 ## [0.4.0] - 2026-12-15
 

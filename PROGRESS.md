@@ -255,6 +255,11 @@ Updated with every merge. The next session starts here.
 
 ## In progress
 
+- Reading positions, Russian and the open-time work, on the desktop's next
+  version. The reader page and the core are pinned to a commit of the
+  desktop branch (`third_party/reader-assets.sha256`). After the desktop
+  release, run `scripts/update-reader-assets.sh` from its tag.
+
 - The v0.4.0 tag, the release and its files, and the Play bundle run.
   Version 0.4.0 is merged (PR #49, ec44765) but not tagged: this session
   could not create the tag. `git push origin v0.4.0` failed with "error:
@@ -567,7 +572,7 @@ need a phone to verify, so they are not clear wins.
 - The tablet emulator job runs only `WideLayoutTest`; the other tests
   assume a phone. On that tablet Android 14 letterboxes the app when it
   asks for portrait, so the test's portrait page is 463 px wide.
-- The Chinese and Japanese text has not been reviewed by a native
+- The Chinese, Japanese and Russian text has not been reviewed by a native
   speaker, as on the desktop, which checked its Japanese by
   back-translation. Traditional Chinese keeps English. The twelve app
   strings listed under Done stay English in a Chinese or Japanese
@@ -649,6 +654,34 @@ need a phone to verify, so they are not clear wins.
   the page's own render step for large.md at 5,066 and 4,967 ms.
 
 ## Measured numbers
+
+After 0.4.0, with reading positions and Russian, against main (c517a4d) on
+one API 34 emulator (WebView 113), the order flipped every round. The new
+build opens large.md at a remembered place and main opens it at the top.
+Run 52749226359, medians with the lowest and highest:
+
+| Measure | Main | Branch | Change |
+| --- | ---: | ---: | ---: |
+| simple.md drawn after a cold start (ms, 90 starts) | 1,047 (876 to 1,931) | 1,064 (879 to 1,915) | +1.6% |
+| large.md drawn after a cold start (ms, 12 starts) | 2,885 (2,197 to 3,311) | 2,390 (2,021 to 3,009) | -17.2% |
+| large.md complete, diagrams drawn (ms, 12 starts) | 5,999 (5,739 to 6,532) | 5,326 (5,231 to 5,722) | -11.2% |
+| Total PSS after large.md, app and renderer (KB) | 406,015 | 355,335 | -12.5% |
+| Release APK, all ABIs (bytes) | 2,687,638 | 2,726,282 | +1.4% |
+
+Run 52737043658, 30 starts of simple.md, gave 993 to 1,024 ms, 3,026 to
+2,436 ms and 6,506 to 5,634 ms. The same code on both sides (run
+52724474580) gave 1,122 and 1,172 ms, 2,944 and 2,893 ms, 6,151 and
+6,144 ms. So large documents open faster, and simple.md does not. Its
+difference is smaller than between two runs of the same build, but each run
+leans the same way: the page's script is 33 KB longer (Russian and the
+positions), which costs about 2 ms in Chrome 113 on a computer.
+
+Tried and dropped: loading the WebView's code on a thread of its own when the
+process starts. simple.md took 1,092 ms without it and 1,121 ms with it (run
+52737922363).
+
+Opening a file asks its provider once, for name, size and time together. It
+was four queries before.
 
 0.4.0 against v0.3.0, from the budgets job on an API 34 emulator
 (pixel_6 profile, SwiftShader, no GPU), release builds measured in turns
