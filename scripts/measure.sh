@@ -14,6 +14,11 @@
 # Page work (theme, zoom, find, rotation) is driven with keys as from a
 # hardware keyboard, and timed by the page from the key to the result on
 # screen.
+#
+# Before the timed starts each build opens the large file, scrolls far down
+# and leaves with Home, as a reader would. A build that remembers the place
+# then opens the file there in every timed start; one that does not opens it
+# at the top.
 set -euo pipefail
 
 PKG=io.github.abooodbah.leanmark
@@ -32,10 +37,10 @@ MEASURE_INDEXING=no
 TIMING_TAG=LeanMarkTiming
 
 # An even number of rounds, so each build is timed first in half of them.
-ROUNDS=${ROUNDS:-6}
+ROUNDS=${ROUNDS:-10}
 STARTS_PER_ROUND=${STARTS_PER_ROUND:-3}
 STARTS=$((ROUNDS * STARTS_PER_ROUND))
-LARGE_ROUNDS=${LARGE_ROUNDS:-6}
+LARGE_ROUNDS=${LARGE_ROUNDS:-12}
 
 declare -a LABELS=()
 declare -A APKS=()
@@ -136,7 +141,41 @@ step_lines() {
     tr ' ' '_' | tr '|' ' '
 }
 
+# Prints the values of the app's "page NAME N ms" lines since the log was
+# cleared, once there are at least COUNT of them or LIMIT seconds have passed.
+page_times() {
+  local name=$1 count=$2 end=$((SECONDS + $3)) values
+  while true; do
+    values=$(adb logcat -d -v raw -s "${TIMING_TAG:-none}:I" | sed -n "s/^page $name \([0-9][0-9]*\) ms$/\1/p")
+    if [ "$(grep -c . <<<"$values" || true)" -ge "$count" ] || [ "$SECONDS" -ge "$end" ]; then break; fi
+    sleep 0.2
+  done
+  printf '%s\n' "$values"
+}
+
+# Reads far into the large file and leaves the app with Home, which pauses it.
+leave_a_place() {
+  open_document "$LARGE" "$LARGE_TYPE" >/dev/null
+  page_times render 1 90 >/dev/null
+  # End goes to the last line; the swipes bring the page back up a little and
+  # are a finger's, so the place is one the reader chose.
+  adb shell input keyevent KEYCODE_MOVE_END
+  sleep 2
+  for _ in 1 2 3; do
+    adb shell input swipe 540 700 540 1700 250
+    sleep 1
+  done
+  adb shell input keyevent KEYCODE_HOME
+  sleep 2
+}
+
 declare -A FIRST_FRAME=() DRAWN=() DRAWN_AT=() PHASES=() PHASE_NAMES=()
+if [ "$WEBVIEW" = yes ]; then
+  for label in "${LABELS[@]}"; do
+    install "$label"
+    leave_a_place
+  done
+fi
 for round in $(seq 1 "$ROUNDS"); do
   mapfile -t ordered < <(order "$round")
   for position in "${!ordered[@]}"; do
@@ -198,18 +237,6 @@ renderer_count() {
 heaps_of() {
   adb shell dumpsys meminfo "$1" | tr -d '\r' |
     awk '/^ *Java Heap:/ { java = $3 } /^ *Native Heap:/ { native = $3 } END { print (java ? java : "NA"), (native ? native : "NA") }'
-}
-
-# Prints the values of the app's "page NAME N ms" lines since the log was
-# cleared, once there are at least COUNT of them or LIMIT seconds have passed.
-page_times() {
-  local name=$1 count=$2 end=$((SECONDS + $3)) values
-  while true; do
-    values=$(adb logcat -d -v raw -s "${TIMING_TAG:-none}:I" | sed -n "s/^page $name \([0-9][0-9]*\) ms$/\1/p")
-    if [ "$(grep -c . <<<"$values" || true)" -ge "$count" ] || [ "$SECONDS" -ge "$end" ]; then break; fi
-    sleep 0.2
-  done
-  printf '%s\n' "$values"
 }
 
 # Presses a key combination, as on a hardware keyboard, and waits up to
@@ -344,7 +371,7 @@ sleep 20
 # The large file once per build in each round, in the same alternating
 # order, each time after a warm-up start of the small file.
 declare -A APP_PSS=() RENDERER_PSS=() TOTAL_PSS=() LARGE_DRAWN=() INDEXED=() JANK=() FRAMES=() P90=()
-declare -A ALLOCATED=() JAVA_HEAP=() NATIVE_HEAP=() LARGE_PHASES=() LARGE_PHASE_NAMES=()
+declare -A ALLOCATED=() JAVA_HEAP=() NATIVE_HEAP=() LARGE_PHASES=() LARGE_PHASE_NAMES=() LARGE_COMPLETE=()
 for round in $(seq 1 "$LARGE_ROUNDS"); do
   mapfile -t ordered < <(order "$round")
   for label in "${ordered[@]}"; do
@@ -353,6 +380,9 @@ for round in $(seq 1 "$LARGE_ROUNDS"); do
     fully_drawn 30 >/dev/null
     open_document "$LARGE" "$LARGE_TYPE" >/dev/null
     drawn=$(fully_drawn 90)
+    # The document with its diagrams drawn: the page's own time from the
+    # document message, added to the app's time up to sending it.
+    if [ "$WEBVIEW" = yes ]; then page_times render 1 90 >/dev/null; fi
     indexed=NA
     if [ "$MEASURE_INDEXING" = yes ]; then indexed=$(indexed_ms 60); fi
     sleep 5
@@ -362,12 +392,18 @@ for round in $(seq 1 "$LARGE_ROUNDS"); do
     total=$(plus "${app:-NA}" "$renderer")
     read -r java native < <(heaps_of "$PKG")
     allocated=$(adb logcat -d -v raw -s "${TIMING_TAG:-none}:I" | sed -n 's/^allocated \([0-9][0-9]*\) KB by drawn$/\1/p' | head -n 1)
+    sent=NA complete=NA
     while read -r name value; do
       [ -n "$name" ] || continue
       LARGE_PHASES["$label|$name"]+="$value"$'\n'
       LARGE_PHASE_NAMES["$name"]=1
+      case "$name" in
+        document_sent) sent=$value ;;
+        render) complete=$value ;;
+      esac
     done < <(step_lines)
-    log "$label large round $round: drawn $drawn ms, indexed $indexed ms, app ${app:-NA} KB (Java heap $java, native heap $native), renderer $renderer KB in $(renderer_count) process(es), total $total KB, Java allocated ${allocated:-NA} KB"
+    LARGE_COMPLETE[$label]+="$(plus "$sent" "$complete")"$'\n'
+    log "$label large round $round: drawn $drawn ms, indexed $indexed ms, complete $(plus "$sent" "$complete") ms, app ${app:-NA} KB (Java heap $java, native heap $native), renderer $renderer KB in $(renderer_count) process(es), total $total KB, Java allocated ${allocated:-NA} KB"
     ALLOCATED[$label]+="${allocated:-NA}"$'\n'
     JAVA_HEAP[$label]+="$java"$'\n'
     NATIVE_HEAP[$label]+="$native"$'\n'
@@ -419,7 +455,7 @@ row() {
   printf '| Measure |'; for label in "${LABELS[@]}"; do printf ' %s |' "$label"; done; printf '\n'
   printf '| --- |'; for _ in "${LABELS[@]}"; do printf ' ---: |'; done; printf '\n'
   sizes=(); first=(); first_net=(); drawn=(); drawn_net=(); large=(); indexed=(); app=(); renderer=(); total=(); frames=(); jank=(); p90=()
-  drawn_range=(); drawn_first=(); drawn_second=(); large_range=()
+  drawn_range=(); drawn_first=(); drawn_second=(); large_range=(); complete=(); complete_range=()
   for label in "${LABELS[@]}"; do
     sizes+=("$(stat -c %s "${APKS[$label]}")")
     f=$(median <<<"${FIRST_FRAME[$label]}")
@@ -431,6 +467,8 @@ row() {
     drawn_second+=("$(median <<<"${DRAWN_AT[$label|1]:-}")")
     large+=("$(median <<<"${LARGE_DRAWN[$label]}")")
     large_range+=("$(range <<<"${LARGE_DRAWN[$label]}")")
+    complete+=("$(median <<<"${LARGE_COMPLETE[$label]}")")
+    complete_range+=("$(range <<<"${LARGE_COMPLETE[$label]}")")
     indexed+=("$(median <<<"${INDEXED[$label]}")")
     app+=("$(median <<<"${APP_PSS[$label]}")")
     renderer+=("$(median <<<"${RENDERER_PSS[$label]}")")
@@ -451,6 +489,10 @@ row() {
   fi
   row "$LARGE_NAME drawn after a cold start (ms, median of $LARGE_ROUNDS)" "${large[@]}"
   row "$LARGE_NAME drawn after a cold start, lowest to highest (ms)" "${large_range[@]}"
+  if [ "$WEBVIEW" = yes ]; then
+    row "$LARGE_NAME complete, diagrams drawn, from the activity's start (ms, median of $LARGE_ROUNDS)" "${complete[@]}"
+    row "$LARGE_NAME complete, lowest to highest (ms)" "${complete_range[@]}"
+  fi
   if [ "$MEASURE_INDEXING" = yes ]; then row "Indexing all rows of $LARGE_NAME (ms, median of $LARGE_ROUNDS)" "${indexed[@]}"; fi
   small_app=(); small_renderer=(); small_total=()
   for label in "${LABELS[@]}"; do
