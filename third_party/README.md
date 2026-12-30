@@ -9,7 +9,7 @@ the sums file changing with it.
 | --- | --- | --- |
 | `app/src/main/assets/reader/reader.js`, `reader.css` | desktop LeanMark `assets/` | commit in `reader-assets.sha256` |
 | `app/src/main/assets/reader/reader.html` | desktop LeanMark `assets/reader.html`, plus one `<script>` line for `android-host.js` | same |
-| `app/src/main/cpp/core/` | desktop LeanMark `src/core/MarkdownCore.h` and `.cpp` | same |
+| `app/src/main/cpp/core/` | desktop LeanMark `src/core/MarkdownCore.h` and `.cpp`, `Places.h` and `.cpp` | same |
 | `native-tests/CoreTests.cpp` | desktop LeanMark `tests/linux/CoreTests.cpp` | same |
 | `native-tests/core/` | desktop LeanMark `src/core/UpdateCheck.h` and `HostJson.h`, which only the core tests include; the app does not build them | same |
 | `app/src/main/cpp/md4c/` | MD4C, through the desktop's `third_party/md4c/`, with the desktop's one change for footnotes | 0.5.3 |

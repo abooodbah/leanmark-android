@@ -114,6 +114,10 @@
     }
     if (data && data.type === "android-back") {
       goBack();
+    } else if (data && data.type === "android-save-place") {
+      // The app is left. reader.js saves the place when the page goes, but
+      // the WebView of a paused app stays, so it hears about it from here.
+      window.dispatchEvent(new Event("pagehide"));
     } else if (data && data.type === "android-viewer-zoom") {
       // A pinch while a figure is expanded zooms the figure, as + and - do.
       pressKey(data.direction > 0 ? "+" : "-");
@@ -278,6 +282,15 @@
     return node ? node.getAttribute("aria-label") : fallback;
   }
 
+  // The reader page has Russian (desktop 0.13.0). The app's own strings do
+  // not, so the Language choice leaves it out.
+  document.addEventListener("DOMContentLoaded", function () {
+    var russian = document.querySelector("input[name=settings-language][value=ru]");
+    if (russian) {
+      russian.parentNode.remove();
+    }
+  });
+
   // The settings panel lists keyboard shortcuts on the desktop. Phones have
   // no keyboard, so the Android panel holds only theme, text width,
   // language and zoom, and the button is named after the panel's title. A
@@ -334,6 +347,7 @@
     " .settings-panel fieldset.settings-group { display: flex; flex-wrap: wrap; gap: 0 20px; }" +
     " .settings-panel .settings-group legend { width: 100%; }" +
     " .settings-panel .settings-choice { min-height: 44px; }" +
+    " .settings-panel #clearPlaces { min-height: 44px; }" +
     " :root[data-settings-open] .content-grid," +
     " :root[data-settings-open] .state-content { margin-right: 0; }" +
     "}" +

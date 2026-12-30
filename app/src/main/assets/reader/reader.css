@@ -1627,12 +1627,15 @@ button {
   border-left: 4px solid var(--danger-500);
 }
 
-::highlight(leanmark-find) {
+/* The colours are inherited from the article, so the browser does not build
+   two more styles for every element of every document. For an engine that
+   does not inherit them reader.js adds a rule for each element. */
+.article::highlight(leanmark-find) {
   background: var(--find);
   color: var(--find-text);
 }
 
-::highlight(leanmark-find-current) {
+.article::highlight(leanmark-find-current) {
   background: var(--find-current);
   color: var(--find-text);
 }
@@ -1822,6 +1825,22 @@ button {
   color: var(--text-secondary);
   font-size: 12px;
   line-height: 1.45;
+}
+
+/* Where Mermaid draws and measures a diagram before it goes into the page. */
+.diagram-workspace {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  contain: layout style;
+}
+
+#clearPlaces {
+  margin-top: var(--space-2);
 }
 
 .settings-version {

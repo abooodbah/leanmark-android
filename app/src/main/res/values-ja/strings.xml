@@ -7,4 +7,5 @@
     <string name="too_large">このファイルは LeanMark の安全上限 32 MB を超えています。元のテキストを確認するには、エディターで開いてください。</string>
     <string name="open_before_copying">コピーする前にドキュメントを開いてください。</string>
     <string name="copy_failed">LeanMark はクリップボードにコピーできませんでした。</string>
+    <string name="places_not_cleared">LeanMark は読書位置を消去できませんでした。</string>
 </resources>

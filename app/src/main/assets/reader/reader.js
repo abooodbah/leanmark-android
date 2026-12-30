@@ -2,7 +2,7 @@
   "use strict";
 
   // BEGIN interface strings
-  // The interface in English, Simplified Chinese and Japanese. English is the
+  // The interface in English, Simplified Chinese, Japanese and Russian. English is the
   // fallback for any key another table lacks. reader.html starts in English
   // and marks each string with data-i18n (text) or data-i18n-<attribute>. Keys stay
   // ASCII; {name} placeholders are filled by text(). tests/Test-Localization.mjs
@@ -44,6 +44,10 @@
         "settings.updates": "Updates",
         "settings.updateCheck": "Check for a new version once a day",
         "settings.updateNote": "LeanMark asks GitHub (api.github.com) for the number of its latest release. GitHub sees your IP address. Off unless you turn it on.",
+        "places.label": "Reading positions",
+        "places.note": "LeanMark remembers where you stopped in each document, on this device only. It keeps no text from the documents.",
+        "places.clear": "Forget all reading positions",
+        "places.cleared": "LeanMark forgot all reading positions.",
         "settings.version": "LeanMark {version}",
         "update.label": "New version",
         "update.available": "Version {version} is available.",
@@ -181,6 +185,10 @@
         "settings.updates": "更新",
         "settings.updateCheck": "每天检查一次是否有新版本",
         "settings.updateNote": "LeanMark 会向 GitHub（api.github.com）查询最新发布的版本号。GitHub 会看到你的 IP 地址。除非你打开此选项，否则不会检查。",
+        "places.label": "阅读位置",
+        "places.note": "LeanMark 会记住你在每个文档中读到的位置，只保存在这台设备上，不保存文档中的任何文字。",
+        "places.clear": "清除所有阅读位置",
+        "places.cleared": "LeanMark 已清除所有阅读位置。",
         "settings.version": "LeanMark {version}",
         "update.label": "新版本",
         "update.available": "版本 {version} 已发布。",
@@ -318,6 +326,10 @@
         "settings.updates": "更新",
         "settings.updateCheck": "新しいバージョンを 1 日に 1 回確認する",
         "settings.updateNote": "LeanMark は GitHub（api.github.com）に最新リリースのバージョン番号を問い合わせます。GitHub にはあなたの IP アドレスが伝わります。オンにしない限り確認しません。",
+        "places.label": "読書位置",
+        "places.note": "LeanMark はドキュメントごとに読みかけの位置を記憶します。保存先はこのデバイスだけで、ドキュメントの文章は保存しません。",
+        "places.clear": "すべての読書位置を消去",
+        "places.cleared": "LeanMark はすべての読書位置を消去しました。",
         "settings.version": "LeanMark {version}",
         "update.label": "新しいバージョン",
         "update.available": "バージョン {version} が公開されています。",
@@ -419,6 +431,147 @@
         "key.leftArrow": "左矢印キー",
         "key.arrows": "矢印キー",
         "key.tabNumbers": "Ctrl+1 から Ctrl+8"
+      },
+      ru: {
+        "app.currentDocument": "Текущий документ",
+        "app.tagline": "Лёгкая программа для чтения Markdown",
+        "app.couldNotOpen": "Не удалось открыть этот документ",
+        "toolbar.label": "Элементы управления просмотром",
+        "find.label": "Поиск в документе",
+        "find.placeholder": "Найти",
+        "find.pressEnter": "Нажмите Enter",
+        "copy.button": "Копировать",
+        "copy.copied": "Скопировано",
+        "copy.documentTitle": "Копировать весь документ (Ctrl+Shift+C)",
+        "copy.documentKeys": "Копировать весь документ ({keys})",
+        "copy.documentMarkdownKeys": "Копировать весь документ как Markdown ({keys})",
+        "copy.section": "Копировать этот раздел",
+        "copy.sectionMarkdown": "Копировать этот раздел как Markdown",
+        "copy.sectionLabel": "Копировать раздел: {text}",
+        "copy.documentAsMarkdown": "Документ скопирован как Markdown.",
+        "copy.sectionAsMarkdown": "Раздел скопирован как Markdown.",
+        "copy.documentAsText": "Документ скопирован как текст.",
+        "copy.sectionAsText": "Раздел скопирован как текст.",
+        "code.copy": "Копировать код",
+        "code.copied": "Код скопирован.",
+        "copy.failed": "LeanMark не смог скопировать в буфер обмена.",
+        "settings.buttonLabel": "Настройки и сочетания клавиш",
+        "settings.buttonTitle": "Настройки и сочетания клавиш (Ctrl+/)",
+        "settings.buttonKeys": "Настройки и сочетания клавиш ({keys})",
+        "settings.title": "Настройки",
+        "settings.close": "Закрыть настройки",
+        "settings.theme": "Тема",
+        "settings.textWidth": "Ширина текста",
+        "settings.language": "Язык",
+        "settings.shortcuts": "Сочетания клавиш",
+        "settings.updates": "Обновления",
+        "settings.updateCheck": "Проверять наличие новой версии раз в день",
+        "settings.updateNote": "LeanMark запрашивает у GitHub (api.github.com) номер последнего выпуска. GitHub видит ваш IP-адрес. По умолчанию выключено.",
+        "places.label": "Места чтения",
+        "places.note": "LeanMark запоминает, где вы остановились в каждом документе, только на этом устройстве. Текст документов он не сохраняет.",
+        "places.clear": "Забыть все места чтения",
+        "places.cleared": "LeanMark забыл все места чтения.",
+        "settings.version": "LeanMark {version}",
+        "update.label": "Новая версия",
+        "update.available": "Доступна версия {version}.",
+        "update.open": "Открыть страницу выпуска",
+        "update.commandLabel": "Для обновления выполните:",
+        "update.commandNote": "В менеджере пакетов новой версии может ещё не быть.",
+        "update.dismiss": "Закрыть",
+        "language.system": "Как в системе",
+        "theme.system": "Системная",
+        "theme.light": "Светлая",
+        "theme.dark": "Тёмная",
+        "theme.dim": "Приглушённая",
+        "theme.dusk": "Сумерки",
+        "theme.systemShown": "Системная ({theme})",
+        "theme.buttonLabel": "Тема: {theme}. Нажмите, чтобы сменить тему.",
+        "theme.buttonTitle": "Тема: {theme} ({keys})",
+        "width.narrow": "Узкая",
+        "width.wide": "Широкая",
+        "width.full": "Во всю ширину",
+        "width.fullWindow": "На всё окно",
+        "width.indicator": "Ширина текста: {width}",
+        "open.button": "Открыть",
+        "open.markdownFile": "Открыть файл Markdown",
+        "tabs.label": "Открытые документы",
+        "tabs.close": "Закрыть (Ctrl+W)",
+        "tabs.closeName": "Закрыть {name}",
+        "progress.label": "Ход чтения",
+        "outline.label": "Структура документа",
+        "outline.title": "На этой странице",
+        "state.emptyTitle": "Читайте Markdown без редактора.",
+        "state.emptyMessage": "Откройте локальный файл Markdown, чтобы начать. Диаграммы строятся только на этом компьютере.",
+        "state.emptyMessageShort": "Откройте локальный файл Markdown, чтобы начать.",
+        "state.errorTitle": "Не удалось открыть этот документ.",
+        "state.errorMessage": "Проверьте файл и повторите попытку.",
+        "doc.untitled": "Без названия",
+        "doc.watching": "{size} · Отслеживание изменений",
+        "image.alt": "Изображение",
+        "image.unavailable": "Изображение недоступно: {alt}",
+        "image.remoteBlocked": "Внешнее изображение заблокировано: {alt}",
+        "image.invalidPath": "Неверный путь к изображению: {alt}",
+        "figure.expand": "Развернуть",
+        "figure.expandImage": "Развернуть изображение",
+        "figure.expandDiagram": "Развернуть диаграмму",
+        "table.scrollable": "Прокручиваемая таблица",
+        "diagram.label": "Диаграмма Mermaid",
+        "diagram.limitTitle": "Достигнут предел числа диаграмм",
+        "diagram.limitDetail": "LeanMark строит не более 50 диаграмм в одном документе.",
+        "diagram.tooLargeTitle": "Диаграмма слишком велика",
+        "diagram.tooLargeDetail": "Исходный код Mermaid больше допустимого в LeanMark размера диаграммы: 100 KB.",
+        "diagram.failedTitle": "Не удалось построить диаграмму",
+        "diagram.failedDetail": "Проверьте синтаксис Mermaid в этом блоке кода.",
+        "diagram.unavailableTitle": "Диаграммы недоступны",
+        "diagram.unavailableDetail": "LeanMark не смог загрузить встроенное средство построения диаграмм Mermaid.",
+        "viewer.diagram": "Диаграмма",
+        "viewer.zoomOutTitle": "Уменьшить (−)",
+        "viewer.zoomInTitle": "Увеличить (+)",
+        "viewer.fit": "Вписать",
+        "viewer.fitTitle": "Вписать в окно (0)",
+        "viewer.actualTitle": "Реальный размер (1)",
+        "viewer.stageLabel": "Стрелки перемещают изображение, плюс и минус меняют масштаб, Esc закрывает.",
+        "viewer.fitted": "Вписано в окно",
+        "viewer.actual": "Реальный размер",
+        "zoom.label": "Масштаб",
+        "zoom.in": "Увеличить",
+        "zoom.out": "Уменьшить",
+        "zoom.reset": "Сбросить",
+        "zoom.level": "Масштаб {level}",
+        "close.label": "Закрыть",
+        "close.escTitle": "Закрыть (Esc)",
+        "group.reader": "Просмотр",
+        "group.settings": "Панель настроек",
+        "group.tabs": "Вкладки",
+        "group.find": "Поле поиска",
+        "group.tabStrip": "Полоса вкладок",
+        "group.figure": "Развёрнутое изображение",
+        "group.menu": "Меню",
+        "shortcut.find": "Найти в документе",
+        "shortcut.nextMatch": "Следующее совпадение",
+        "shortcut.previousMatch": "Предыдущее совпадение",
+        "shortcut.reload": "Перезагрузить документ",
+        "shortcut.theme": "Сменить тему",
+        "shortcut.width": "Изменить ширину текста",
+        "shortcut.copy": "Копировать весь документ",
+        "shortcut.settings": "Настройки и сочетания клавиш",
+        "shortcut.closeSettings": "Закрыть панель настроек",
+        "shortcut.nextTab": "Следующая вкладка",
+        "shortcut.previousTab": "Предыдущая вкладка",
+        "shortcut.closeTab": "Закрыть вкладку",
+        "shortcut.tabByPosition": "Перейти на вкладку по номеру",
+        "shortcut.lastTab": "Перейти на последнюю вкладку",
+        "shortcut.clearSearch": "Очистить поиск",
+        "shortcut.firstTab": "Первая вкладка",
+        "shortcut.finalTab": "Последняя вкладка",
+        "shortcut.closeFigure": "Закрыть изображение",
+        "shortcut.fitWindow": "Вписать в окно",
+        "shortcut.pan": "Перемещение, быстрее с Shift",
+        "shortcut.moveControls": "Переход между элементами управления",
+        "key.rightArrow": "Стрелка вправо",
+        "key.leftArrow": "Стрелка влево",
+        "key.arrows": "Стрелки",
+        "key.tabNumbers": "от Ctrl+1 до Ctrl+8"
       }
     };
 
@@ -434,6 +587,7 @@
         "Windows could not open the file picker.": "Windows 无法打开文件选择器。",
         "The file was moved or deleted. The last complete view is still shown.": "文件已被移动或删除。仍显示上一次的完整内容。",
         "Windows could not open that link.": "Windows 无法打开该链接。",
+        "LeanMark could not remove the reading positions.": "LeanMark 无法删除阅读位置。",
         "That local link is not a valid UTF-8 path.": "该本地链接不是有效的 UTF-8 路径。",
         "Absolute local links are blocked for safety.": "为安全起见，已阻止绝对路径的本地链接。",
         "LeanMark opens local Markdown links only. Images still display inside the document.": "LeanMark 只打开指向本地 Markdown 文件的链接。图片仍会显示在文档中。",
@@ -464,6 +618,7 @@
         "Windows could not open the file picker.": "Windows はファイルを選択する画面を開けませんでした。",
         "The file was moved or deleted. The last complete view is still shown.": "ファイルが移動または削除されました。前回の完全な表示を表示しています。",
         "Windows could not open that link.": "Windows はそのリンクを開けませんでした。",
+        "LeanMark could not remove the reading positions.": "LeanMark は読書位置を消去できませんでした。",
         "That local link is not a valid UTF-8 path.": "そのローカル リンクは有効な UTF-8 のパスではありません。",
         "Absolute local links are blocked for safety.": "安全のため、絶対パスのローカル リンクはブロックされます。",
         "LeanMark opens local Markdown links only. Images still display inside the document.": "LeanMark が開くのはローカルの Markdown へのリンクだけです。画像はドキュメント内に引き続き表示されます。",
@@ -486,20 +641,55 @@
         "That section is no longer in the file.": "そのセクションはファイル内にもうありません。",
         "That heading has no text to locate it by.": "その見出しには、位置を特定するためのテキストがありません。",
         "The end of that section could not be located.": "そのセクションの終わりを特定できませんでした。"
+      },
+      ru: {
+        "LeanMark only reloads Markdown files.": "LeanMark перезагружает только файлы Markdown.",
+        "LeanMark opens .md, .markdown, .mdown, and .mkd files.": "LeanMark открывает файлы .md, .markdown, .mdown и .mkd.",
+        "The file is still changing or cannot be read. Keeping the last complete view and trying again.": "Файл ещё изменяется или недоступен для чтения. Показана последняя полная версия, чтение будет повторено.",
+        "Windows could not open the file picker.": "Windows не удалось открыть окно выбора файла.",
+        "The file was moved or deleted. The last complete view is still shown.": "Файл перемещён или удалён. Показана последняя полная версия.",
+        "Windows could not open that link.": "Windows не удалось открыть эту ссылку.",
+        "LeanMark could not remove the reading positions.": "LeanMark не удалось удалить места чтения.",
+        "That local link is not a valid UTF-8 path.": "Эта локальная ссылка не является корректным путём в кодировке UTF-8.",
+        "Absolute local links are blocked for safety.": "Из соображений безопасности абсолютные локальные ссылки заблокированы.",
+        "LeanMark opens local Markdown links only. Images still display inside the document.": "LeanMark открывает только ссылки на локальные файлы Markdown. Изображения по-прежнему отображаются в документе.",
+        "That linked Markdown file could not be found.": "Файл Markdown, на который ведёт ссылка, не найден.",
+        "Open a document before copying.": "Откройте документ, прежде чем копировать.",
+        "The file was moved or deleted, so there is nothing to copy.": "Файл перемещён или удалён, копировать нечего.",
+        "The file changed on disk, so LeanMark reloaded it. Copy again to get the current text.": "Файл изменился на диске, поэтому LeanMark перезагрузил его. Скопируйте ещё раз, чтобы получить актуальный текст.",
+        "Windows could not open the clipboard. Try again in a moment.": "Windows не удалось открыть буфер обмена. Повторите попытку чуть позже.",
+        "Windows could not describe the error.": "Windows не удалось описать ошибку.",
+        "LeanMark could not find this file.": "LeanMark не нашёл этот файл.",
+        "That path is a folder, not a Markdown file.": "Этот путь указывает на папку, а не на файл Markdown.",
+        "LeanMark can only read regular Markdown files.": "LeanMark может читать только обычные файлы Markdown.",
+        "LeanMark could not read this file.": "LeanMark не смог прочитать этот файл.",
+        "LeanMark could not measure this file.": "LeanMark не смог определить размер этого файла.",
+        "LeanMark could not finish reading this file.": "LeanMark не смог дочитать этот файл до конца.",
+        "This file is larger than LeanMark's 32 MB safety limit. Open it in an editor if you need to inspect the raw text.": "Этот файл больше предела безопасности LeanMark в 32 MB. Чтобы посмотреть исходный текст, откройте его в редакторе.",
+        "This file is not valid UTF-8. Convert it to UTF-8, then open it again.": "Этот файл не в кодировке UTF-8. Преобразуйте его в UTF-8 и откройте снова.",
+        "This file is not valid UTF-8.": "Этот файл не в кодировке UTF-8.",
+        "LeanMark could not parse this Markdown document.": "LeanMark не смог разобрать этот документ Markdown.",
+        "That section is no longer in the file.": "Этого раздела в файле больше нет.",
+        "That heading has no text to locate it by.": "У этого заголовка нет текста, по которому его можно найти.",
+        "The end of that section could not be located.": "Не удалось найти конец этого раздела."
       }
     };
 
-    var languages = ["en", "zh-CN", "ja"];
+    var languages = ["en", "zh-CN", "ja", "ru"];
 
     function normalizeSetting(setting) {
       return languages.indexOf(setting) >= 0 ? setting : "system";
     }
 
-    // The same rule as SystemInterfaceLanguage in src/core: Japanese tags
-    // pick Japanese, Simplified Chinese tags pick Chinese, and Traditional
-    // Chinese keeps English for now.
+    // The same rule as SystemInterfaceLanguage in src/core: Russian tags pick
+    // Russian (other Cyrillic languages, such as Ukrainian, keep English),
+    // Japanese tags pick Japanese, Simplified Chinese tags pick Chinese, and
+    // Traditional Chinese keeps English for now.
     function systemLanguage(tag) {
       var lower = String(tag || "").split(/[.@]/)[0].replace(/_/g, "-").toLowerCase();
+      if (lower === "ru" || lower.indexOf("ru-") === 0) {
+        return "ru";
+      }
       if (lower === "ja" || lower.indexOf("ja-") === 0) {
         return "ja";
       }
@@ -596,6 +786,8 @@
     settingsClose: document.getElementById("settingsClose"),
     settingsPanel: document.getElementById("settingsPanel"),
     settingsUpdateCheck: document.getElementById("settingsUpdateCheck"),
+    placesGroup: document.getElementById("placesGroup"),
+    clearPlaces: document.getElementById("clearPlaces"),
     settingsUpdates: document.getElementById("settingsUpdates"),
     settingsVersion: document.getElementById("settingsVersion"),
     settingsZoomIn: document.getElementById("settingsZoomIn"),
@@ -668,6 +860,17 @@
   var copyRequests = new Map();
   var nextCopyRequest = 0;
   var renderedHeadingCount = 0;
+  // The remembered reading position (docs/reading-positions.md): the key the
+  // host gave this document, the last place it knows, whether the reader has
+  // scrolled since, and, after opening at a place, the spot the page keeps
+  // at the top until the reader takes over.
+  var placeKey = "";
+  var knownPlace = "";
+  var placeMoved = false;
+  var forgottenAt = null;
+  var placeTimer = 0;
+  var placeIndex = null;
+  var heldPlace = null;
   var progressFrame = 0;
   var settleTimer = 0;
   // "On this page": one entry per h2 and h3, in document order. The entry
@@ -691,7 +894,7 @@
   var viewerLevels = [0.1, 0.25, 0.33, 0.5, 0.67, 0.75, 1, 1.25, 1.5, 2, 3, 4, 6, 8];
   var viewerPadding = 24;
   var viewerState = null;
-  // The interface language, "en", "zh-CN" or "ja". The Windows host names it in the
+  // The interface language, "en", "zh-CN", "ja" or "ru". The Windows host names it in the
   // page address so the first paint is already in it; other hosts leave it to
   // the browser's language. A host that saves a choice reports it with the
   // system language, which shows the Language group in the settings panel.
@@ -954,6 +1157,339 @@
     }
   }
 
+  // Reading positions --------------------------------------------------------
+  // A place is not a scroll offset: it names a section by its headings, a
+  // block in it, an entry in the block and how far down that is, so it holds
+  // in another window, text size or theme, and after the file was edited.
+  // docs/reading-positions.md has the format and the rules.
+
+  var placeUnits = "li, tr, p";
+  var placePattern = /^v1;(0|[0-9a-f]{8});(\d{1,7});(\d{1,7});(\d{1,7});(\d{1,4});(0|[0-9a-f]{8});(\d{1,7})$/;
+  var placeTextLimit = 200;
+  // Looking for moved text reads at most this many entries.
+  var placeSearchLimit = 20000;
+
+  // FNV-1a over UTF-16 units, as eight hexadecimal digits.
+  function textHash(text) {
+    var hash = 0x811c9dc5;
+    for (var index = 0; index < text.length; index += 1) {
+      hash = Math.imul(hash ^ text.charCodeAt(index), 0x01000193);
+    }
+    return ("0000000" + (hash >>> 0).toString(16)).slice(-8);
+  }
+
+  // The start of the text a node had in the file. What the page draws or
+  // writes there itself (typeset math, diagrams, messages) is left out, so the
+  // answer is the same before and after, and in every language.
+  function placeText(node) {
+    // Plain text, alone or before a heading's own copy button, is most of a
+    // document, and needs no walk through the node.
+    var first = node.firstChild;
+    if (first && first.nodeType === Node.TEXT_NODE && (!first.nextSibling ||
+        (first.nextSibling === node.lastChild && node.lastChild.tagName === "BUTTON"))) {
+      return first.data.slice(0, placeTextLimit).replace(/\s+/g, " ").trim();
+    }
+    var diagram = node.querySelector(".diagram");
+    if (diagram) {
+      return (diagram._leanmarkSource || "").slice(0, placeTextLimit);
+    }
+    var walker = document.createTreeWalker(node, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
+      acceptNode: function (item) {
+        if (item.nodeType === Node.TEXT_NODE) {
+          return NodeFilter.FILTER_ACCEPT;
+        }
+        return item.matches("x-equation, svg, button, .blocked-image")
+          ? NodeFilter.FILTER_REJECT
+          : NodeFilter.FILTER_SKIP;
+      }
+    });
+    var text = "";
+    while (text.length < placeTextLimit && walker.nextNode()) {
+      text += walker.currentNode.data;
+    }
+    return text.slice(0, placeTextLimit).replace(/\s+/g, " ").trim();
+  }
+
+  // Short text says too little to be looked for.
+  function placeTextHash(node) {
+    var text = placeText(node);
+    return text.length < 16 ? "0" : textHash(text);
+  }
+
+  // The document's blocks and its sections, one per top-level heading. A
+  // section is named by its own heading and those above it, so the "Added" of
+  // two releases differ; equal names are counted. Built when first needed.
+  function placeSections() {
+    if (placeIndex) {
+      return placeIndex;
+    }
+    var blocks = Array.from(elements.article.children);
+    var sections = [{ start: 0, name: "0", occurrence: 0 }];
+    var above = [];
+    var counts = new Map();
+    blocks.forEach(function (block, index) {
+      if (!/^H[1-6]$/.test(block.tagName)) {
+        return;
+      }
+      above.length = Math.min(above.length, Number(block.tagName.charAt(1)) - 1);
+      above[Number(block.tagName.charAt(1)) - 1] = placeText(block);
+      var name = textHash(above.join("\n"));
+      var occurrence = counts.get(name) || 0;
+      counts.set(name, occurrence + 1);
+      sections.push({ start: index, name: name, occurrence: occurrence });
+    });
+    sections.forEach(function (section, index) {
+      section.end = index + 1 < sections.length ? sections[index + 1].start : blocks.length;
+    });
+    placeIndex = { blocks: blocks, sections: sections };
+    return placeIndex;
+  }
+
+  // Reading starts below the toolbar.
+  function placeLine() {
+    return elements.chrome.getBoundingClientRect().bottom;
+  }
+
+  // The first of `count` items, in document order, for which `after` holds.
+  function firstAfter(count, after) {
+    var low = 0;
+    var high = count;
+    while (low < high) {
+      var middle = (low + high) >> 1;
+      if (after(middle)) {
+        high = middle;
+      } else {
+        low = middle + 1;
+      }
+    }
+    return low;
+  }
+
+  function capturePlace() {
+    if (window.scrollY <= 1) {
+      return "";
+    }
+    var index = placeSections();
+    var line = placeLine();
+    if (!index.blocks.length) {
+      return "";
+    }
+    var block = Math.min(index.blocks.length - 1, firstAfter(index.blocks.length, function (at) {
+      return index.blocks[at].getBoundingClientRect().bottom > line + 1;
+    }));
+    var section = index.sections[firstAfter(index.sections.length, function (at) {
+      return index.sections[at].start > block;
+    }) - 1];
+    // Inside a list or table, the last entry that starts above the line, or
+    // the next one when that has ended.
+    var node = index.blocks[block];
+    var units = node.querySelectorAll(placeUnits);
+    var unit = firstAfter(units.length, function (at) {
+      return units[at].getBoundingClientRect().top > line + 1;
+    });
+    if (unit > 0 && unit < units.length &&
+        units[unit - 1].getBoundingClientRect().bottom <= line + 1) {
+      unit += 1;
+    }
+    if (unit > 0) {
+      node = units[unit - 1];
+    }
+    var box = node.getBoundingClientRect();
+    var offset = box.height > 0
+      ? Math.round(Math.max(0, Math.min(1, (line - box.top) / box.height)) * 1000)
+      : 0;
+    return ["v1", section.name, section.occurrence, block - section.start, unit, offset,
+      placeTextHash(node), block].join(";");
+  }
+
+  // The entry with this text nearest to `wanted`, among blocks from..to-1.
+  function findPlaceText(blocks, from, to, wanted, wantedUnit, hash) {
+    var left = placeSearchLimit;
+    for (var distance = 0; distance < to - from && left > 0; distance += 1) {
+      var around = distance ? [wanted + distance, wanted - distance] : [wanted];
+      for (var side = 0; side < around.length; side += 1) {
+        var at = around[side];
+        if (at < from || at >= to) {
+          continue;
+        }
+        var units = [blocks[at]].concat(Array.from(blocks[at].querySelectorAll(placeUnits)));
+        if (units[wantedUnit] && placeTextHash(units[wantedUnit]) === hash) {
+          return units[wantedUnit];
+        }
+        for (var unit = 0; unit < units.length && left > 0; unit += 1) {
+          left -= 1;
+          if (placeTextHash(units[unit]) === hash) {
+            return units[unit];
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  // The saved block, when it still has its number, its section's name, its
+  // number in that section and its text: a file that did not change, which is
+  // most of them. It needs no list of all sections.
+  function placeUnmoved(match, unit, hash) {
+    var block = elements.article.children[Number(match[7])];
+    if (!block) {
+      return null;
+    }
+    var node = unit > 0 ? block.querySelectorAll(placeUnits)[unit - 1] : block;
+    if (!node || placeTextHash(node) !== hash) {
+      return null;
+    }
+    var above = [];
+    var level = 7;
+    var steps = 0;
+    var start = -1;
+    for (var item = block; item && level > 1; item = item.previousElementSibling) {
+      if (/^H[1-6]$/.test(item.tagName) && Number(item.tagName.charAt(1)) < level) {
+        level = Number(item.tagName.charAt(1));
+        above[level - 1] = placeText(item);
+        start = start < 0 ? steps : start;
+      }
+      steps += 1;
+    }
+    var name = start < 0 ? "0" : textHash(above.join("\n"));
+    return name === match[1] && (start < 0 ? steps - 1 : start) === Number(match[3]) ? node : null;
+  }
+
+  // Finds a saved place in the document on screen, which may have been edited
+  // since: the same text in the same section, else the same text anywhere
+  // when the section is gone, else the same block of the section, else the
+  // same block of the document. Null for a place that does not parse.
+  function resolvePlace(place) {
+    var match = typeof place === "string" && place.length <= 200 ? placePattern.exec(place) : null;
+    if (!match || !elements.article.children.length) {
+      return null;
+    }
+    var hash = match[6];
+    var unit = Number(match[4]);
+    var offset = Math.min(1, Number(match[5]) / 1000);
+    var unmoved = placeUnmoved(match, unit, hash);
+    if (unmoved) {
+      return { node: unmoved, offset: offset };
+    }
+    var index = placeSections();
+    var blocks = index.blocks;
+    var sections = index.sections.filter(function (section) {
+      return section.name === match[1];
+    });
+    var section = sections[Math.min(Number(match[2]), sections.length - 1)];
+    var block = section
+      ? Math.min(section.start + Number(match[3]), Math.max(section.start, section.end - 1))
+      : Math.min(Number(match[7]), blocks.length - 1);
+    var node = null;
+    if (hash !== "0") {
+      if (section) {
+        node = findPlaceText(blocks, section.start, section.end, block, unit, hash);
+        for (var other = 0; !node && other < sections.length; other += 1) {
+          node = findPlaceText(blocks, sections[other].start, sections[other].end,
+            sections[other].start + Number(match[3]), unit, hash);
+        }
+      } else {
+        node = findPlaceText(blocks, 0, blocks.length, block, unit, hash);
+      }
+      if (node) {
+        return { node: node, offset: offset };
+      }
+    }
+    var units = blocks[block].querySelectorAll(placeUnits);
+    node = unit > 0 && units.length ? units[Math.min(unit, units.length) - 1] : blocks[block];
+    // Other text stands here now, so how far down it was means nothing.
+    return { node: node, offset: hash === "0" ? offset : 0 };
+  }
+
+  // Fonts, images, diagrams and a resized window change what is above the
+  // place, so it is put back until the reader scrolls, clicks or types.
+  function holdPlace(target) {
+    heldPlace = target;
+    unpinEvents.forEach(function (type) {
+      window.addEventListener(type, releasePlace, { capture: true, passive: true });
+    });
+    keepHeldPlace();
+  }
+
+  function keepHeldPlace() {
+    if (!heldPlace) {
+      return;
+    }
+    var box = heldPlace.node.getBoundingClientRect();
+    var away = box.top + box.height * heldPlace.offset - placeLine();
+    if (Math.abs(away) >= 1) {
+      window.scrollBy(0, away);
+    }
+    heldPlace.scrollY = window.scrollY;
+    heldPlace.height = elements.article.offsetHeight;
+  }
+
+  function releasePlace() {
+    if (!heldPlace) {
+      return;
+    }
+    heldPlace = null;
+    unpinEvents.forEach(function (type) {
+      window.removeEventListener(type, releasePlace, { capture: true, passive: true });
+    });
+  }
+
+  // A scroll without wheel, touch, pointer or key, such as a dragged scroll
+  // bar, also ends the hold. The browser's own correction for content that
+  // grew above does not.
+  function checkHeldPlace() {
+    if (heldPlace && Math.abs(window.scrollY - heldPlace.scrollY) > 2) {
+      if (elements.article.offsetHeight === heldPlace.height) {
+        releasePlace();
+        notePlaceMoved();
+      } else {
+        keepHeldPlace();
+      }
+    }
+  }
+
+  function notePlaceMoved() {
+    if (!placeKey || heldPlace) {
+      return;
+    }
+    // Layout moves the page a little by itself. After the places were
+    // forgotten that is not a reason to save one again.
+    if (forgottenAt !== null &&
+        Math.abs(window.scrollY - forgottenAt) < window.innerHeight / 4) {
+      return;
+    }
+    forgottenAt = null;
+    placeMoved = true;
+    window.clearTimeout(placeTimer);
+    placeTimer = window.setTimeout(savePlace, 300);
+  }
+
+  // Tells the host the place once scrolling has stopped, or at once when the
+  // document is about to go. The key goes with it: the host may already be at
+  // another document.
+  function savePlace() {
+    window.clearTimeout(placeTimer);
+    placeTimer = 0;
+    if (!placeMoved || !placeKey || elements.readerPane.hidden) {
+      return;
+    }
+    placeMoved = false;
+    var place = capturePlace();
+    if (place !== knownPlace) {
+      knownPlace = place;
+      post("place|" + placeKey + "|" + place);
+    }
+  }
+
+  function clearPlaces() {
+    window.clearTimeout(placeTimer);
+    placeTimer = 0;
+    placeMoved = false;
+    knownPlace = "";
+    forgottenAt = window.scrollY;
+    post("places-clear");
+  }
+
   function showReader() {
     elements.statePane.hidden = true;
     elements.readerPane.hidden = false;
@@ -992,6 +1528,9 @@
   }
 
   function showState(kind, message, fileName) {
+    savePlace();
+    releasePlace();
+    placeKey = "";
     rememberScroll();
     closeViewer(false);
     clearSearch();
@@ -1487,17 +2026,17 @@
       return;
     }
     var list = document.createElement("ol");
-    // A note can refer to another note, which then joins the end of the list.
+    // A note can refer to another note, which then joins the end of the list;
+    // forEach also visits the notes added while it runs.
     var ordered = [];
-    for (var index = 0; index < notes.size; index += 1) {
-      var label = Array.from(notes.keys())[index];
+    notes.forEach(function (note, label) {
       var body = document.createElement("p");
       definitions.get(label).forEach(function (node) {
         body.appendChild(node);
       });
       linkFootnoteReferences(body, definitions, notes);
-      ordered.push({ note: notes.get(label), body: body });
-    }
+      ordered.push({ note: note, body: body });
+    });
     ordered.forEach(function (entry) {
       var item = document.createElement("li");
       item.id = "fn:" + entry.note.number;
@@ -1944,6 +2483,26 @@
     figure.append(heading, message);
   }
 
+  function placeDiagram(figure, rendered) {
+    if (rendered.error) {
+      renderDiagramError(figure, rendered.error + "Title", rendered.error + "Detail");
+      return;
+    }
+    figure.className = "diagram";
+    figure._leanmarkError = null;
+    figure.innerHTML = rendered.svg;
+    var svg = figure.querySelector("svg");
+    if (svg) {
+      svg.setAttribute("role", "img");
+      svg.setAttribute("aria-label", t("diagram.label"));
+      svg.removeAttribute("height");
+      setExpandable(figure, true);
+    }
+    if (typeof rendered.bindFunctions === "function") {
+      rendered.bindFunctions(figure);
+    }
+  }
+
   async function renderDiagrams() {
     var figures = Array.from(elements.article.querySelectorAll(".diagram"))
       .filter(function (figure) {
@@ -1976,38 +2535,41 @@
       }
       mermaid.initialize(diagramConfig);
 
-      for (var index = 0; index < figures.length; index += 1) {
-        var figure = figures[index];
-        var source = figure._leanmarkSource;
-        if (source.length > 100000) {
-          renderDiagramError(figure, "diagram.tooLargeTitle", "diagram.tooLargeDetail");
-          continue;
-        }
-        try {
-          var rendered = await mermaid.render(
-            "leanmark-diagram-" + generation + "-" + index,
-            source
-          );
-          if (generation !== diagramGeneration || !figure.isConnected) {
+      // Mermaid measures its labels as it draws, and each measurement lays the
+      // page out again if anything changed since the last. So it draws in an
+      // area of its own that nothing else depends on, and the finished
+      // diagrams go into the document together, not each before the next is
+      // measured. The browser paints nothing between them either way.
+      var workspace = document.createElement("div");
+      workspace.className = "diagram-workspace";
+      document.body.appendChild(workspace);
+      var drawn = [];
+      try {
+        for (var index = 0; index < figures.length; index += 1) {
+          var source = figures[index]._leanmarkSource;
+          if (source.length > 100000) {
+            drawn.push({ error: "diagram.tooLarge" });
+            continue;
+          }
+          try {
+            drawn.push(await mermaid.render(
+              "leanmark-diagram-" + generation + "-" + index,
+              source,
+              workspace
+            ));
+          } catch (_diagramError) {
+            drawn.push({ error: "diagram.failed" });
+          }
+          if (generation !== diagramGeneration) {
             return;
           }
-          figure.className = "diagram";
-          figure._leanmarkError = null;
-          figure.innerHTML = rendered.svg;
-          var svg = figure.querySelector("svg");
-          if (svg) {
-            svg.setAttribute("role", "img");
-            svg.setAttribute("aria-label", t("diagram.label"));
-            svg.removeAttribute("height");
-            setExpandable(figure, true);
-          }
-          if (typeof rendered.bindFunctions === "function") {
-            rendered.bindFunctions(figure);
-          }
-        } catch (_diagramError) {
-          renderDiagramError(figure, "diagram.failedTitle", "diagram.failedDetail");
         }
+      } finally {
+        workspace.remove();
       }
+      figures.forEach(function (figure, index) {
+        placeDiagram(figure, drawn[index]);
+      });
     } catch (_loadError) {
       figures.forEach(function (figure) {
         renderDiagramError(figure, "diagram.unavailableTitle", "diagram.unavailableDetail");
@@ -2032,7 +2594,21 @@
         keepPosition = true;
       }
     }
-    // A followed link replaces the document in the same tab: start at the top.
+    // A followed link replaces the document in the same tab: it starts at the
+    // place the host remembers for it, or at the top. A reload that comes
+    // before the reader moved starts at the remembered place again.
+    savePlace();
+    var place = keepPosition && !(sameDocument && heldPlace) ? "" : data.place;
+    releasePlace();
+    placeIndex = null;
+    placeMoved = false;
+    forgottenAt = null;
+    placeKey = typeof data.placeKey === "string" && /^[0-9a-f]{16}$/.test(data.placeKey)
+      ? data.placeKey
+      : "";
+    if (!sameDocument) {
+      knownPlace = typeof data.place === "string" ? data.place : "";
+    }
 
     closeViewer(false);
     clearSearch();
@@ -2062,22 +2638,25 @@
       data.hasMermaid ? "diagrams" : "ready";
 
     requestAnimationFrame(function () {
-      if (keepPosition) {
+      var target = place ? resolvePlace(place) : null;
+      if (target) {
+        holdPlace(target);
+      } else if (keepPosition) {
         scrollToRatio(ratio);
       } else {
         window.scrollTo(0, 0);
       }
-      updateReadingProgress();
-      updateOutlineCurrent();
+      updateReadingMarks();
     });
 
     if (data.hasMermaid) {
       renderDiagrams().then(function () {
-        if (keepPosition) {
+        if (heldPlace) {
+          keepHeldPlace();
+        } else if (keepPosition && !place) {
           scrollToRatio(ratio);
         }
-        updateReadingProgress();
-        updateOutlineCurrent();
+        updateReadingMarks();
       });
     }
   }
@@ -2291,6 +2870,38 @@
     selectTab(tabs[next].id, false);
   }
 
+  // Text inside the article takes the search colours of the article itself.
+  // An engine that does not say so gets a rule for each element. The rule is
+  // not in reader.css: even switched off, the browser would try it on every
+  // element of every document.
+  function setHighlightRules() {
+    if (!window.Highlight || !window.CSS || !CSS.highlights) {
+      return;
+    }
+    // Not in the reader pane: that is still hidden, and hidden text reports
+    // no inherited highlight.
+    var article = document.createElement("div");
+    article.className = "article";
+    var probe = document.createElement("span");
+    article.appendChild(probe);
+    document.body.appendChild(article);
+    var pseudo = "::highlight(leanmark-find)";
+    var own = window.getComputedStyle(article, pseudo).backgroundColor;
+    var inherited = window.getComputedStyle(probe, pseudo).backgroundColor;
+    var plain = window.getComputedStyle(article).backgroundColor;
+    article.remove();
+    if (own && own !== plain && inherited === own) {
+      return;
+    }
+    var sheet = new CSSStyleSheet();
+    sheet.replaceSync(
+      ".article *::highlight(leanmark-find)" +
+      "{background:var(--find);color:var(--find-text)}" +
+      ".article *::highlight(leanmark-find-current)" +
+      "{background:var(--find-current);color:var(--find-text)}");
+    document.adoptedStyleSheets = document.adoptedStyleSheets.concat(sheet);
+  }
+
   function clearSearch() {
     if (window.CSS && CSS.highlights) {
       CSS.highlights.delete("leanmark-find");
@@ -2312,23 +2923,22 @@
       return;
     }
 
-    var walker = document.createTreeWalker(
-      elements.article,
-      NodeFilter.SHOW_TEXT,
-      {
-        acceptNode: function (node) {
-          var parent = node.parentElement;
-          if (!parent || !node.nodeValue.trim() ||
-              parent.closest("svg, script, style, .diagram, .katex-mathml")) {
-            return NodeFilter.FILTER_REJECT;
-          }
-          return NodeFilter.FILTER_ACCEPT;
-        }
-      }
-    );
+    // toLocaleLowerCase is many times slower than toLowerCase in WebKit, and
+    // JavaScript gives them different results only in Turkish, Azerbaijani and
+    // Lithuanian, whose special letters are these three.
+    var special = "I\u0130\u00cc";
+    var localeCase = special.toLocaleLowerCase() !== special.toLowerCase();
+    var walker = document.createTreeWalker(elements.article, NodeFilter.SHOW_TEXT);
     var node;
     while ((node = walker.nextNode()) && searchRanges.length < 2000) {
-      var haystack = node.nodeValue.toLocaleLowerCase();
+      var haystack = localeCase
+        ? node.nodeValue.toLocaleLowerCase()
+        : node.nodeValue.toLowerCase();
+      // Only text that holds a match needs its place in the page checked.
+      if (haystack.indexOf(query) === -1 ||
+          node.parentElement.closest("svg, script, style, .diagram, .katex-mathml")) {
+        continue;
+      }
       var start = 0;
       while ((start = haystack.indexOf(query, start)) !== -1 &&
              searchRanges.length < 2000) {
@@ -2411,13 +3021,25 @@
     }, tone === "warning" || tone === "error" ? 8000 : 5000);
   }
 
-  function updateReadingProgress() {
+  function readingPercent() {
     var available = document.documentElement.scrollHeight - window.innerHeight;
-    var percent = available <= 0
+    return available <= 0
       ? 100
       : Math.max(0, Math.min(100, window.scrollY / available * 100));
+  }
+
+  function showReadingProgress(percent) {
     elements.progress.style.width = percent.toFixed(2) + "%";
     elements.progress.setAttribute("aria-valuenow", String(Math.round(percent)));
+  }
+
+  // The progress line and the outline's current entry. The progress is read
+  // before either is written: written first, it made the browser lay the page
+  // out again for the outline.
+  function updateReadingMarks() {
+    var percent = readingPercent();
+    updateOutlineCurrent();
+    showReadingProgress(percent);
   }
 
   // The current section, as in LeanDoc's outline: the last heading at or
@@ -2892,6 +3514,7 @@
       hostVersion = typeof data.version === "string" ? data.version.slice(0, 20) : "";
       renderVersion();
       receiveUpdateCheck(data);
+      elements.placesGroup.hidden = data.places !== true;
       hostHasTabs = data.tabs === true;
       hostIsMac = data.platform === "macos";
       hostShortcuts = (Array.isArray(data.shortcuts) ? data.shortcuts.slice(0, 100) : [])
@@ -2923,6 +3546,8 @@
     } else if (data.type === "updateCheck") {
       // A host with several windows tells each one when the choice changes.
       receiveUpdateCheck({ updateCheck: data });
+    } else if (data.type === "placesCleared") {
+      showStatus(t("places.cleared"), "info");
     } else if (data.type === "status") {
       showStatus(interfaceStrings.hostText(language, data.message || ""), data.tone || "info");
     } else if (data.type === "theme") {
@@ -3627,8 +4252,8 @@
     if (!progressFrame) {
       progressFrame = requestAnimationFrame(function () {
         progressFrame = 0;
-        updateReadingProgress();
-        updateOutlineCurrent();
+        checkHeldPlace();
+        updateReadingMarks();
       });
     }
   }
@@ -3637,6 +4262,7 @@
   // jump moves headings without another scroll event.
   function handleScroll() {
     scheduleReadingProgress();
+    notePlaceMoved();
     window.clearTimeout(settleTimer);
     settleTimer = window.setTimeout(function () {
       settleTimer = 0;
@@ -3649,6 +4275,7 @@
   // move the headings without a scroll event.
   if (window.ResizeObserver) {
     new ResizeObserver(function () {
+      keepHeldPlace();
       scheduleReadingProgress();
       keepCodeCopyPlaced();
     }).observe(elements.article);
@@ -3662,8 +4289,18 @@
   elements.article.addEventListener("keydown", handleCodeTab);
   elements.codeCopyButton.addEventListener("keydown", handleCodeTab);
   elements.codeCopyButton.addEventListener("click", copyCode);
+  elements.clearPlaces.addEventListener("click", clearPlaces);
+  // The last place before the page goes; a host that ends at once has the one
+  // from the last pause.
+  window.addEventListener("pagehide", savePlace);
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") {
+      savePlace();
+    }
+  });
   window.addEventListener("resize", function () {
     updateLayout();
+    keepHeldPlace();
     scheduleReadingProgress();
     if (viewerState && viewerState.mode === "fit") {
       setViewerScale(viewerFitScale(), "fit");
@@ -3736,6 +4373,7 @@
   applyZoom(100);
   applyWidth("narrow");
   applyTheme("system", false);
-  updateReadingProgress();
+  setHighlightRules();
+  showReadingProgress(readingPercent());
   post("ready");
 }());

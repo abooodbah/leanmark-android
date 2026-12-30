@@ -4,6 +4,26 @@ All notable changes to LeanMark for Android. The project follows semantic
 versioning. The release notes for each version are in `docs/releases/`
 (from 0.2.0) and, shorter, in `fastlane/metadata/android/en-US/changelogs/`.
 
+## Unreleased
+
+The reader page and the Markdown core from the desktop's next version.
+
+### Added
+
+- A file opens where you stopped reading it, also after it was edited, in
+  another text size, or when another app shares it. Only hashes and numbers
+  are saved, on the phone, for the last 1,000 files. "Forget all reading
+  positions" in the settings sheet removes them. The rules are in
+  `docs/reading-positions.md`.
+
+### Changed
+
+- From desktop 0.13.1: Find is faster in long documents, and documents with
+  thousands of footnotes open faster and use less memory.
+- Documents with many Mermaid diagrams finish drawing sooner. A diagram is
+  measured apart from the document, so the document is not laid out again
+  for each label.
+
 ## [0.4.0] - 2026-12-15
 
 The reader page and the Markdown core from desktop LeanMark 0.12.0.

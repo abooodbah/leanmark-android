@@ -64,6 +64,13 @@ API 26 and API 34 phone emulators. The wide-screen tests also run on an API
 The app requests no permissions, including no network permission. Files are
 read with the access the opening app grants and are never changed.
 
+On the phone the app saves the settings (theme, text width, zoom and
+language) and the reading positions: for the last 1,000 files a hash of the
+file's name and first line, and numbers and hashes that mark the place. No
+name and no text of a file is saved, nothing is backed up, and "Forget all
+reading positions" in the settings sheet removes the positions. The details
+are in [docs/reading-positions.md](docs/reading-positions.md).
+
 ## Signing for Google Play
 
 Release APKs attached to GitHub releases are signed with the maintainer's

@@ -48,6 +48,8 @@ else
   echo "No node_modules in $desktop: Mermaid, KaTeX, highlight.js and the fonts are kept as they are."
 fi
 cp "$desktop/src/core/MarkdownCore.h" "$desktop/src/core/MarkdownCore.cpp" "$cpp/core/"
+# The rules of the reading positions store (docs/reading-positions.md).
+cp "$desktop/src/core/Places.h" "$desktop/src/core/Places.cpp" "$cpp/core/"
 for file in md4c.c md4c.h md4c-html.c md4c-html.h entity.c entity.h LICENSE.md; do
   cp "$desktop/third_party/md4c/$file" "$cpp/md4c/"
 done

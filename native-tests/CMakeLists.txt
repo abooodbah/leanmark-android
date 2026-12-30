@@ -9,6 +9,7 @@ set(CPP ${CMAKE_CURRENT_SOURCE_DIR}/../app/src/main/cpp)
 add_executable(leanmark_core_tests
     CoreTests.cpp
     ${CPP}/core/MarkdownCore.cpp
+    ${CPP}/core/Places.cpp
     ${CPP}/md4c/md4c.c
     ${CPP}/md4c/md4c-html.c
     ${CPP}/md4c/entity.c)

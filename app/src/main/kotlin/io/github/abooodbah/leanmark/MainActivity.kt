@@ -43,6 +43,7 @@ import android.widget.TextView
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
 import java.io.ByteArrayInputStream
+import java.io.File
 import java.io.IOException
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.ExecutorService
@@ -80,7 +81,13 @@ class MainActivity : Activity() {
          * [fields] is the rendered document as UTF-8, dropped once the page has
          * it; the page keeps the document.
          */
-        class Document(val name: String, val path: String, val bytes: Long, var fields: ByteArray?) : Shown
+        class Document(
+            val name: String,
+            val path: String,
+            val bytes: Long,
+            val remembered: ReadingPlaces.Remembered,
+            var fields: ByteArray?,
+        ) : Shown
 
         /**
          * [messageId] is the app's own message, written in the interface
@@ -99,6 +106,10 @@ class MainActivity : Activity() {
     private lateinit var prefs: SharedPreferences
     private val main = Handler(Looper.getMainLooper())
     private val worker: ExecutorService = Executors.newSingleThreadExecutor()
+
+    // First used on the worker: finding the folder touches the disk. Nothing
+    // here is backed up, so the positions stay on this device.
+    private val places by lazy { ReadingPlaces(File(noBackupFilesDir, PLACES)) }
 
     private var webView: WebView? = null
     private var port: WebMessagePort? = null
@@ -187,6 +198,13 @@ class MainActivity : Activity() {
         super.onResume()
         if (resumedOnce) reloadIfChanged()
         resumedOnce = true
+    }
+
+    // The page saves a moment after scrolling stops. Android may end a paused
+    // app without another word, so it is asked to save now.
+    override fun onPause() {
+        send(HostMessages.SAVE_PLACE)
+        super.onPause()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -296,7 +314,7 @@ class MainActivity : Activity() {
                 is Source.FromUri -> next.uri.toString()
                 is Source.FromText -> name
             }
-            Shown.Document(name, path, bytes.size.toLong(), fields)
+            Shown.Document(name, path, bytes.size.toLong(), places.find(name, bytes), fields)
         } catch (error: DocumentReader.TooLargeException) {
             Shown.Failed(name, R.string.too_large)
         } catch (error: MarkdownException) {
@@ -529,6 +547,8 @@ class MainActivity : Activity() {
             is ReaderCommand.OpenLink -> followLink(command.href)
             is ReaderCommand.CopySource -> copySource(command)
             is ReaderCommand.CopyText -> copyText(command)
+            is ReaderCommand.Place -> places.save(command.message)
+            ReaderCommand.ClearPlaces -> places.forget { gone -> main.post { showPlacesForgotten(gone) } }
             is ReaderCommand.Viewer -> setViewerOpen(command.open)
             is ReaderCommand.Rendered -> if (awaitingFirstRender && !loading) reportDrawn()
             is ReaderCommand.Timing -> {
@@ -552,7 +572,7 @@ class MainActivity : Activity() {
                     source?.let(::open)
                 } else {
                     phase("document sent")
-                    send(HostMessages.document(theme, current.name, current.path, current.bytes, fields))
+                    send(HostMessages.document(theme, current.name, current.path, current.bytes, fields, current.remembered))
                     current.fields = null
                 }
             }
@@ -688,6 +708,14 @@ class MainActivity : Activity() {
         send(HostMessages.copied(command.requestId, copied))
         if (!copied) send(HostMessages.status(strings.getString(R.string.copy_failed), "error"))
     }
+
+    private fun showPlacesForgotten(gone: Boolean) = send(
+        if (gone) {
+            HostMessages.PLACES_CLEARED
+        } else {
+            HostMessages.status(strings.getString(R.string.places_not_cleared), "error")
+        },
+    )
 
     private fun putOnClipboard(label: String, text: String): Boolean = try {
         val clipboard = getSystemService(ClipboardManager::class.java)
@@ -846,6 +874,7 @@ class MainActivity : Activity() {
     private companion object {
         const val TIMING = "LeanMarkTiming"
         const val PREFERENCES = "reader"
+        const val PLACES = "places.txt"
         const val KEY_THEME = "theme"
         const val KEY_ZOOM = "zoom"
         const val KEY_WIDTH = "width"

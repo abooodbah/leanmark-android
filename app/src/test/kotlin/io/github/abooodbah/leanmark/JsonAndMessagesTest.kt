@@ -37,6 +37,15 @@ class JsonAndMessagesTest {
         assertEquals("<h1>T\u2028 café 🚀</h1>", message.getString("html"))
     }
 
+    @Test
+    fun theDocumentMessageCarriesTheReadingPosition() {
+        val fields = "\"hasMermaid\":false,\"html\":\"\"".toByteArray(Charsets.UTF_8)
+        val remembered = ReadingPlaces.Remembered("0123456789abcdef", "v1;0;0;3;0;250;0;3")
+        val message = JSONObject(HostMessages.document("dark", "a.md", "content://x/1", 42, fields, remembered))
+        assertEquals("0123456789abcdef", message.getString("placeKey"))
+        assertEquals("v1;0;0;3;0;250;0;3", message.getString("place"))
+    }
+
     /**
      * Bytes this thread has allocated, from the JVM that runs the tests. The
      * management classes are not in android.jar, so they are reached by name.

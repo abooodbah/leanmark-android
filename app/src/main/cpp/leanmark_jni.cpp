@@ -8,6 +8,7 @@
 #include <string_view>
 
 #include "core/MarkdownCore.h"
+#include "core/Places.h"
 
 namespace {
 
@@ -112,6 +113,43 @@ Java_io_github_abooodbah_leanmark_MarkdownCore_extractSection(
         return nullptr;
     }
     return ToByteArray(env, section.markdown);
+}
+
+// The reading positions store. The app reads and replaces the file; the rules
+// are in core/Places.cpp. Keys and places are ASCII.
+JNIEXPORT jstring JNICALL
+Java_io_github_abooodbah_leanmark_MarkdownCore_placeKey(
+    JNIEnv* env, jclass, jbyteArray identity) {
+    return env->NewStringUTF(core::PlaceKey(CopyBytes(env, identity)).c_str());
+}
+
+JNIEXPORT jstring JNICALL
+Java_io_github_abooodbah_leanmark_MarkdownCore_placeIn(
+    JNIEnv* env, jclass, jbyteArray store, jstring key) {
+    core::PlaceStore places;
+    places.Load(CopyBytes(env, store));
+    std::string place;
+    if (const char* chars = env->GetStringUTFChars(key, nullptr)) {
+        place = places.Get(chars);
+        env->ReleaseStringUTFChars(key, chars);
+    }
+    return env->NewStringUTF(place.c_str());
+}
+
+JNIEXPORT jbyteArray JNICALL
+Java_io_github_abooodbah_leanmark_MarkdownCore_placesWith(
+    JNIEnv* env, jclass, jbyteArray store, jbyteArray message, jlong seconds) {
+    std::string key;
+    std::string place;
+    if (!core::ParsePlaceMessage(CopyBytes(env, message), key, place)) {
+        return nullptr;
+    }
+    core::PlaceStore places;
+    places.Load(CopyBytes(env, store));
+    if (!places.Set(key, place, static_cast<std::uint64_t>(seconds < 0 ? 0 : seconds))) {
+        return nullptr;
+    }
+    return ToByteArray(env, places.Serialize());
 }
 
 JNIEXPORT jdouble JNICALL

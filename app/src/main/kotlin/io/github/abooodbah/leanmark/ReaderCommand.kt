@@ -32,7 +32,18 @@ sealed interface ReaderCommand {
     /** How long a piece of page work took, from android-host.js, for scripts/measure.sh. */
     data class Timing(val name: String, val milliseconds: Long) : ReaderCommand
 
+    /**
+     * The reading position of the document on screen, "key|place", with no
+     * place at the top. The core checks both.
+     */
+    data class Place(val message: String) : ReaderCommand
+
+    /** "Forget all reading positions" in the settings sheet. */
+    data object ClearPlaces : ReaderCommand
+
     companion object {
+        private const val PLACE_KEY_LENGTH = 16
+        private const val MAX_PLACE = 220
         private const val MAX_LINK = 8192
         private const val MAX_TIMING_MS = 600_000L
         private val timingName = Regex("[a-z][a-z-]{0,23}")
@@ -42,6 +53,7 @@ sealed interface ReaderCommand {
                 "ready" -> return Ready
                 "open-file" -> return OpenFile
                 "reload" -> return Reload
+                "places-clear" -> return ClearPlaces
                 "viewer|open" -> return Viewer(true)
                 "viewer|closed" -> return Viewer(false)
                 "settings|open" -> return Settings(true)
@@ -68,6 +80,7 @@ sealed interface ReaderCommand {
                     if (rest.isEmpty() || rest.length > MAX_LINK) null else OpenLink(rest)
                 "copy-source" -> parseCopy(rest)
                 "copy-text" -> parseCopyText(rest)
+                "place" -> if (rest.length <= MAX_PLACE && rest.indexOf('|') == PLACE_KEY_LENGTH) Place(rest) else null
                 "render" -> if (rest == "ready" || rest == "diagrams") Rendered(rest) else null
                 "timing" -> parseTiming(rest)
                 else -> null

@@ -17,6 +17,22 @@ object MarkdownCore {
     @JvmStatic
     external fun extractSection(markdown: ByteArray, headingIndex: Long, headingCount: Long): ByteArray
 
+    /** The key of a document in the reading positions store: a hash of [identity]. */
+    @JvmStatic
+    external fun placeKey(identity: ByteArray): String
+
+    /** The place saved under [key] in the store's text, or an empty string. */
+    @JvmStatic
+    external fun placeIn(store: ByteArray, key: String): String
+
+    /**
+     * The store's text with the page's "key|place" saved at [seconds], or null
+     * when the message does not follow the rules. Lines that do not follow
+     * them, and the oldest ones past the limit, are left out.
+     */
+    @JvmStatic
+    external fun placesWith(store: ByteArray, message: ByteArray, seconds: Long): ByteArray?
+
     @JvmStatic
     external fun stepZoom(current: Double, direction: Int): Double
 
