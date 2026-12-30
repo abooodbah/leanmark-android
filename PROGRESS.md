@@ -2,6 +2,11 @@
 
 Updated with every merge. The next session starts here.
 
+## Round 0.5.0
+
+- Version 0.5.0 (versionCode 7): reading positions and Russian. The reader and
+  core are pinned to desktop LeanMark v0.14.0 (cf351d4). Notes: `docs/releases/v0.5.0.md`.
+
 ## Done
 
 - Gradle project: Kotlin, classic Views, no AndroidX or other libraries in

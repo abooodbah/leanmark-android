@@ -6,6 +6,8 @@ versioning. The release notes for each version are in `docs/releases/`
 
 ## Unreleased
 
+## [0.5.0] - 2026-12-30
+
 The reader page and the Markdown core from the desktop's next version.
 
 ### Added
