@@ -21,9 +21,6 @@ on:
       on_screen_files:
         description: Which of simple, large and diagram that job opens.
         default: "simple large diagram"
-      diagnose:
-        description: Commits whose debug builds the on-screen job compares instead, separated by spaces.
-        default: ""
       positions_before:
         description: A commit or branch to capture the reading positions of, before and after. Runs only that job.
         default: ""
@@ -438,14 +435,13 @@ jobs:
       - name: Test the measuring scripts
         run: |
           python3 -m venv measure-python
-          measure-python/bin/pip install --quiet numpy pillow websocket-client
+          measure-python/bin/pip install --quiet numpy pillow
           echo "$PWD/measure-python/bin" >> "$GITHUB_PATH"
           PATH="$PWD/measure-python/bin:$PATH" bash scripts/test-on-screen.sh
 
       - name: Build both builds and the test file provider
         env:
           BASE: ${{ inputs.on_screen_base }}
-        if: ${{ !inputs.diagnose }}
         run: |
           ./gradlew --no-daemon -PdebugSignRelease :app:assembleRelease :app:assembleDebugAndroidTest
           mkdir -p measure
@@ -454,21 +450,6 @@ jobs:
           git worktree add --detach ../base "$(git rev-parse --verify --quiet "origin/$BASE" || git rev-parse --verify "$BASE")"
           (cd ../base && ./gradlew --no-daemon -PdebugSignRelease assembleRelease)
           cp ../base/app/build/outputs/apk/release/app-release.apk measure/base.apk
-
-      - name: Build the debug builds to compare
-        if: inputs.diagnose
-        env:
-          COMMITS: ${{ inputs.diagnose }}
-        run: |
-          mkdir -p measure/on-screen/debug
-          ./gradlew --no-daemon :app:assembleDebugAndroidTest
-          cp app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk measure/fixtures.apk
-          git worktree add --detach ../other HEAD
-          for commit in $COMMITS; do
-            git -C ../other checkout --quiet --detach "$commit"
-            (cd ../other && ./gradlew --no-daemon :app:assembleDebug)
-            cp ../other/app/build/outputs/apk/debug/app-debug.apk "measure/on-screen/debug/$commit.apk"
-          done
 
       - name: Measure
         env:
@@ -485,14 +466,14 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
           script: |
             adb install -r measure/fixtures.apk
-            bash -c 'set -o pipefail; if [ -d measure/on-screen/debug ]; then scripts/diagnose-open.sh measure/on-screen; exit; fi; scripts/measure-on-screen.sh measure/base.apk measure/branch.apk measure/on-screen | tee measure/on-screen.md'
+            bash -c 'set -o pipefail; scripts/measure-on-screen.sh measure/base.apk measure/branch.apk measure/on-screen | tee measure/on-screen.md'
 
       - name: Summary
         if: always()
         run: |
           echo "Emulator: API 34 AOSP image, x86_64, pixel_6 profile, 4 cores, SwiftShader graphics." | tee -a "$GITHUB_STEP_SUMMARY"
           cat measure/on-screen.md | tee -a "$GITHUB_STEP_SUMMARY" || true
-          for sheet in measure/on-screen/*.b64; do [ -f "$sheet" ] || continue; echo "SHEET $(basename "$sheet" .b64)"; fold -w 4000 "$sheet"; echo; echo END; done
+          for sheet in measure/on-screen/*.b64; do echo "SHEET $(basename "$sheet" .b64)"; fold -w 4000 "$sheet"; echo; echo END; done
 
   screenshots:
     name: Store screenshots (${{ matrix.theme }})

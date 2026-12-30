@@ -105,6 +105,10 @@ def table(path):
     print("| --- |" + " ---: |" * len(ENTRIES))
     names = {"toolbar": "toolbar", "text": "first text of the document", "settled": "nothing changes any more", "gap": "time between captures"}
     for (name, what), entries in found.items():
+        # The diagram moves the text below it down, so nothing matches the
+        # settled page before the diagram is there: only that time counts.
+        if "diagram" in name and what in ("toolbar", "text"):
+            continue
         cells = []
         for entry in ENTRIES:
             values = [value for value in entries.get(entry, []) if value is not None]

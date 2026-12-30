@@ -656,24 +656,52 @@ need a phone to verify, so they are not clear wins.
 ## Measured numbers
 
 After 0.4.0, with reading positions and Russian, against main (c517a4d) on
-one API 34 emulator (WebView 113), the order flipped every round. The new
-build opens large.md at a remembered place and main opens it at the top.
-Run 52749226359, medians with the lowest and highest:
+an API 34 emulator (WebView 113, SwiftShader, no GPU).
 
-| Measure | Main | Branch | Change |
+What is on the screen, from screen captures about every 210 ms
+(`scripts/measure-on-screen.sh`), in ms from the start command. 16 rounds,
+each entry four times in each position. "Main again" is the same build once
+more, so its distance from "Main" is noise. Medians with the lowest and
+highest:
+
+| On the screen | Main | Main again | Branch |
 | --- | ---: | ---: | ---: |
-| simple.md drawn after a cold start (ms, 90 starts) | 1,047 (876 to 1,931) | 1,064 (879 to 1,915) | +1.6% |
-| large.md drawn after a cold start (ms, 12 starts) | 2,885 (2,197 to 3,311) | 2,390 (2,021 to 3,009) | -17.2% |
-| large.md complete, diagrams drawn (ms, 12 starts) | 5,999 (5,739 to 6,532) | 5,326 (5,231 to 5,722) | -11.2% |
-| Total PSS after large.md, app and renderer (KB) | 406,015 | 355,335 | -12.5% |
-| Release APK, all ABIs (bytes) | 2,687,638 | 2,726,282 | +1.4% |
+| simple.md, first text | 2,635 (2,340 to 3,040) | 2,860 (2,280 to 3,140) | 2,770 (2,380 to 3,020) |
+| simple.md, nothing changes any more | 2,725 (2,340 to 3,210) | 2,860 (2,280 to 3,140) | 2,805 (2,380 to 3,110) |
+| large.md at its top, first text | 5,220 (4,310 to 5,900) | 5,360 (4,190 to 6,060) | 5,350 (4,240 to 5,770) |
+| large.md at its top, nothing changes any more | 5,425 (4,310 to 5,910) | 5,360 (4,310 to 6,060) | 5,350 (4,240 to 5,770) |
+| large.md with a diagram on the first screen, diagram there and nothing changes any more | 10,890 (10,110 to 11,500) | 10,620 (9,890 to 11,180) | 9,535 (9,020 to 10,460) |
 
-Run 52737043658, 30 starts of simple.md, gave 993 to 1,024 ms, 3,026 to
-2,436 ms and 6,506 to 5,634 ms. The same code on both sides (run
-52724474580) gave 1,122 and 1,172 ms, 2,944 and 2,893 ms, 6,151 and
-6,144 ms. So large documents open faster, and simple.md shows no measurable
-change: with the same code on both sides the second build also read slower,
-by 50 ms.
+Runs 52773052493 (simple.md and large.md) and 52780416664 (the diagram, where
+the branch was timed twice: 9,535 and 9,540 ms).
+
+- Diagrams are on the screen 11.2% sooner in a large document: 10,740 to
+  9,540 ms with both entries of each build taken together. The branch was
+  sooner in all 16 rounds.
+- The first text is not on the screen sooner, in either file.
+- Opened at a remembered place, large.md shows its text after 4,720 ms (3,610
+  to 5,210). That is another passage than main's top of the file, so it says
+  what a reader gets and not that the code is faster. The passage stays where
+  it is; it moves by about a pixel, and the scroll bar with it, when the
+  diagrams above it are done (9,695 ms).
+- In both builds the first text of large.md comes about a second later when
+  the start page was not painted before it, which was so in more than half of
+  the starts. The first frame of a process seems to be slow on this emulator.
+
+What the app reports itself (`scripts/measure.sh`, run 52749226359). The
+branch opened large.md at a remembered place and main at the top:
+
+| Measure | Main | Branch |
+| --- | ---: | ---: |
+| simple.md drawn after a cold start (ms, 90 starts) | 1,047 (876 to 1,931) | 1,064 (879 to 1,915) |
+| large.md drawn after a cold start (ms, 12 starts) | 2,885 (2,197 to 3,311) | 2,390 (2,021 to 3,009) |
+| large.md complete, diagrams drawn (ms, 12 starts) | 5,999 (5,739 to 6,532) | 5,326 (5,231 to 5,722) |
+| Total PSS after large.md, app and renderer (KB) | 406,015 | 355,335 |
+| Release APK, all ABIs (bytes) | 2,687,638 | 2,726,282 |
+
+The screen does not confirm the 17% in the second row: WebView calls a page
+drawn before the emulator has painted it, and the two builds showed different
+places. It does confirm the third row. Memory is 12.5% less.
 
 Tried and dropped: loading the WebView's code on a thread of its own when the
 process starts. simple.md took 1,092 ms without it and 1,121 ms with it (run

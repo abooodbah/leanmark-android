@@ -24,11 +24,11 @@ The reader page and the Markdown core from the desktop's next version.
 
 - From desktop 0.13.1: Find is faster in long documents, and documents with
   thousands of footnotes open faster and use less memory.
-- Documents with many Mermaid diagrams finish drawing sooner. A diagram is
+- The diagrams of a long document are on the screen sooner. A diagram is
   measured apart from the document, so the document is not laid out again
-  for each label. The colours of search matches are set only on the elements
-  that hold a match, which makes every long document open sooner and use less
-  memory.
+  for each label.
+- Long documents use less memory. The colours of search matches are set only
+  on the elements that hold a match.
 - Opening a file asks the app that shares it once for its name, size and
   time, not four times.
 
