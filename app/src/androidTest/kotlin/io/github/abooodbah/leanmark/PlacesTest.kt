@@ -34,7 +34,7 @@ class PlacesTest {
     fun aFileOpensWhereItWasLeft() {
         val left = readOn()
         open(NAME).use { scenario ->
-            Reader.waitForDocument(scenario)
+            waitForPage(scenario)
             waitForText(scenario, left)
         }
     }
@@ -53,7 +53,7 @@ class PlacesTest {
     @Test
     fun leavingTheAppSavesAtOnce() {
         open(NAME).use { scenario ->
-            Reader.waitForDocument(scenario)
+            waitForPage(scenario)
             // The page saves a moment after scrolling stops. Without its
             // timers, only leaving the app is left to do it.
             Reader.js(scenario, "window.setTimeout = function () { return 0; }; window.scrollTo(0, 4000)")
@@ -69,7 +69,7 @@ class PlacesTest {
     fun theFileIsRecognisedThroughAnotherUri() {
         val left = readOn()
         open("shared/by/another/app/$NAME").use { scenario ->
-            Reader.waitForDocument(scenario)
+            waitForPage(scenario)
             waitForText(scenario, left)
         }
     }
@@ -78,7 +78,7 @@ class PlacesTest {
     fun anEditedFileOpensAtTheSameText() {
         val left = readOn()
         open("long-outline-edited.md").use { scenario ->
-            Reader.waitForDocument(scenario)
+            waitForPage(scenario)
             assertTrue(Reader.text(scenario, "#article").orEmpty().contains("Added at the top"))
             waitForText(scenario, left)
         }
@@ -88,7 +88,7 @@ class PlacesTest {
     fun anotherFileWithTheSameNameOpensAtItsTop() {
         readOn()
         open("long-outline-other.md").use { scenario ->
-            Reader.waitForDocument(scenario)
+            waitForPage(scenario)
             SystemClock.sleep(1_000)
             assertEquals("0", scrollY(scenario))
         }
@@ -99,7 +99,7 @@ class PlacesTest {
         val left = readOn()
         Reader.context.getSharedPreferences("reader", 0).edit().putFloat("zoom", 1.5f).commit()
         open(NAME).use { scenario ->
-            Reader.waitForDocument(scenario)
+            waitForPage(scenario)
             waitForText(scenario, left)
         }
     }
@@ -108,7 +108,7 @@ class PlacesTest {
     fun goingBackToTheTopForgetsThePlace() {
         readOn()
         open(NAME).use { scenario ->
-            Reader.waitForDocument(scenario)
+            waitForPage(scenario)
             Reader.waitFor(scenario, "window.scrollY > 1000")
             Reader.js(scenario, "window.scrollTo(0, 0)")
             waitForStore { it.isEmpty() }
@@ -119,7 +119,7 @@ class PlacesTest {
     fun theSheetForgetsAllPositions() {
         readOn()
         open(NAME).use { scenario ->
-            Reader.waitForDocument(scenario)
+            waitForPage(scenario)
             Reader.waitFor(scenario, "window.scrollY > 1000")
             Reader.js(scenario, "document.getElementById('settingsButton').click()")
             Reader.waitFor(scenario, "!document.getElementById('settingsPanel').hidden")
@@ -139,7 +139,7 @@ class PlacesTest {
         }
         assertFalse("closing the file saves nothing again", store.exists())
         open(NAME).use { scenario ->
-            Reader.waitForDocument(scenario)
+            waitForPage(scenario)
             SystemClock.sleep(1_000)
             assertEquals("0", scrollY(scenario))
         }
@@ -149,12 +149,12 @@ class PlacesTest {
     fun aDamagedStoreIsAnEmptyOne() {
         store.writeBytes(ByteArray(4_096) { (it * 37).toByte() })
         open(NAME).use { scenario ->
-            Reader.waitForDocument(scenario)
+            waitForPage(scenario)
             assertEquals("0", scrollY(scenario))
         }
         val left = readOn()
         open(NAME).use { scenario ->
-            Reader.waitForDocument(scenario)
+            waitForPage(scenario)
             waitForText(scenario, left)
         }
     }
@@ -163,11 +163,26 @@ class PlacesTest {
     fun aStoreThatCannotBeWrittenDoesNotStopReading() {
         assertTrue(store.mkdirs() && java.io.File(store, "in-the-way").createNewFile())
         open(NAME).use { scenario ->
-            Reader.waitForDocument(scenario)
+            waitForPage(scenario)
             Reader.js(scenario, "window.scrollTo(0, 4000)")
             SystemClock.sleep(1_000)
             assertTrue(Reader.js(scenario, "window.scrollY > 3000") as Boolean)
         }
+    }
+
+    /**
+     * The document, and two frames after it. The page scrolls to its first
+     * position in the frame after it says it is ready, so a scroll before
+     * that would be undone.
+     */
+    private fun waitForPage(scenario: ActivityScenario<MainActivity>) {
+        Reader.waitForDocument(scenario)
+        Reader.js(
+            scenario,
+            "window.settled = false; requestAnimationFrame(function () {" +
+                " requestAnimationFrame(function () { window.settled = true; }); })",
+        )
+        Reader.waitFor(scenario, "window.settled")
     }
 
     private fun open(name: String): ActivityScenario<MainActivity> =
@@ -175,7 +190,7 @@ class PlacesTest {
 
     /** Reads on in the file, leaves it, and returns the text at the top of the screen. */
     private fun readOn(): String = open(NAME).use { scenario ->
-        Reader.waitForDocument(scenario)
+        waitForPage(scenario)
         Reader.js(scenario, "window.scrollTo(0, 4000)")
         Reader.waitFor(scenario, "window.scrollY > 3000")
         waitForStore { Regex("[0-9a-f]{16}\tv1;").containsMatchIn(it) }
