@@ -200,7 +200,7 @@ class LanguageTest {
     @Test
     fun androidUsesTheChineseResourcesForSimplifiedChineseOnly() {
         val chinese = listOf("zh-CN", "zh-SG", "zh-Hans", "zh-Hans-CN", "zh-Hans-SG", "zh-Hans-HK", "zh")
-        val english = listOf("en-US", "en-GB", "fr-FR", "de-DE", "ko-KR", "zh-TW", "zh-HK", "zh-MO", "zh-Hant", "zh-Hant-TW")
+        val english = listOf("en-US", "en-GB", "fr-FR", "de-DE", "ko-KR", "uk-UA", "be-BY", "zh-TW", "zh-HK", "zh-MO", "zh-Hant", "zh-Hant-TW")
         for (tag in chinese) {
             assertEquals(tag, "zh-CN", resource(tag, "interface_language"))
             assertEquals(tag, "请先打开文档再复制。", resource(tag, "open_before_copying"))
@@ -216,6 +216,14 @@ class LanguageTest {
         for (tag in listOf("ja", "ja-JP", "ja-Jpan-JP")) {
             assertEquals(tag, "ja", resource(tag, "interface_language"))
             assertEquals(tag, "コピーする前にドキュメントを開いてください。", resource(tag, "open_before_copying"))
+        }
+    }
+
+    @Test
+    fun androidUsesTheRussianResourcesForRussian() {
+        for (tag in listOf("ru", "ru-RU", "ru-KZ")) {
+            assertEquals(tag, "ru", resource(tag, "interface_language"))
+            assertEquals(tag, "Откройте документ, прежде чем копировать.", resource(tag, "open_before_copying"))
         }
     }
 

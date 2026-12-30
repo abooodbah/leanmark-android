@@ -36,11 +36,11 @@ class JapaneseTest {
     }
 
     @Test
-    fun theSheetOffersTheFourLanguagesInTheDesktopsOrder() = Reader.open("simple.md").use { scenario ->
+    fun theSheetOffersTheLanguagesInTheDesktopsOrder() = Reader.open("simple.md").use { scenario ->
         Reader.waitForDocument(scenario)
         openSheet(scenario)
         assertEquals(
-            "system:System|en:English|zh-CN:简体中文|ja:日本語",
+            "system:System|en:English|zh-CN:简体中文|ja:日本語|ru:Русский",
             Reader.js(
                 scenario,
                 "Array.prototype.map.call(document.querySelectorAll('input[name=settings-language]'), function (input) {" +

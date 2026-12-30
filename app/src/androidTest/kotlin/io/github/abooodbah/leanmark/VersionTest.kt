@@ -51,8 +51,8 @@ class VersionTest {
     }
 
     @Test
-    fun theVersionIsNamedTheSameInChineseAndJapanese() {
-        for (language in listOf("zh-CN", "ja")) {
+    fun theVersionIsNamedTheSameInEveryLanguage() {
+        for (language in listOf("zh-CN", "ja", "ru")) {
             Reader.context.getSharedPreferences("reader", 0).edit().putString("language", language).commit()
             Reader.open("simple.md").use { scenario ->
                 Reader.waitForDocument(scenario)
