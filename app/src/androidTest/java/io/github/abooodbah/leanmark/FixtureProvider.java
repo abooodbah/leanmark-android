@@ -79,7 +79,8 @@ public final class FixtureProvider extends ContentProvider {
         Object[] row = new Object[columns.length];
         for (int i = 0; i < columns.length; i++) {
             if (OpenableColumns.DISPLAY_NAME.equals(columns[i])) {
-                row[i] = name.replace("-nosize", "");
+                // "-edited" and "-other" are other contents under the same name.
+                row[i] = name.replace("-nosize", "").replace("-edited", "").replace("-other", "");
             } else if (OpenableColumns.SIZE.equals(columns[i])) {
                 try {
                     row[i] = name.contains("-nosize") ? null : sizeOf(name);
@@ -157,6 +158,24 @@ public final class FixtureProvider extends ContentProvider {
             case "code.md":
                 out.write(asset("fixtures/" + base));
                 break;
+            case "long-outline-edited.md": {
+                // The same file after an edit: a new section above, and more
+                // text at the end. The first line is the same.
+                String text = new String(asset("fixtures/long-outline.md"), StandardCharsets.UTF_8);
+                int first = text.indexOf('\n') + 1;
+                StringBuilder edited = new StringBuilder(text.substring(0, first));
+                edited.append("\n## Added at the top\n\n");
+                for (int i = 1; i <= 12; i++) edited.append("A new paragraph above, number ").append(i).append(".\n\n");
+                edited.append(text.substring(first)).append("\n\n## Added at the end\n\nMore text.\n");
+                out.write(edited.toString().getBytes(StandardCharsets.UTF_8));
+                break;
+            }
+            case "long-outline-other.md": {
+                // Another document that happens to have the same file name.
+                String text = new String(asset("fixtures/long-outline.md"), StandardCharsets.UTF_8);
+                out.write(("# Another document\n" + text.substring(text.indexOf('\n') + 1)).getBytes(StandardCharsets.UTF_8));
+                break;
+            }
             case "math-long.md":
                 // The desktop's math fixture again and again: a document long
                 // enough to scroll, with hundreds of formulas.

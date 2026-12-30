@@ -86,6 +86,9 @@ class JsonAndMessagesTest {
         assertTrue(host.getBoolean("copySource"))
         // The app writes the clipboard for code blocks too (desktop 0.12.0).
         assertTrue(host.optBoolean("copyText"))
+        // The app keeps reading positions, so the page saves them and the
+        // settings sheet can forget them.
+        assertTrue(host.optBoolean("places"))
         assertFalse(host.getBoolean("tabs"))
         assertEquals(125, host.getInt("zoom"))
         assertEquals("wide", host.getString("width"))

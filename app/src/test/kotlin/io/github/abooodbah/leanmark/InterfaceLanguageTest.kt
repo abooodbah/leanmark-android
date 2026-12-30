@@ -159,7 +159,7 @@ class InterfaceLanguageTest {
     }
 
     /** English to [language] ("zh-CN" or "ja"), from the desktop tables in reader.js. */
-    private fun desktop(language: String): Map<String, String> = desktopTables.getValue(language)
+    private fun desktop(language: String): Map<String, String> = desktopTables[language].orEmpty()
 
     private val desktopTables: Map<String, Map<String, String>> by lazy {
         val script = File("src/main/assets/reader/reader.js").readText()
@@ -174,6 +174,8 @@ class InterfaceLanguageTest {
                 trimmed == "\"zh-CN\": {" -> table = if ("hostMessages" in tables) "host" else "zh-CN"
                 // Desktop 0.9.0 adds a Japanese table after each Chinese one.
                 trimmed == "ja: {" -> table = if ("hostMessages" in tables) "host-ja" else "ja"
+                // Desktop 0.13.0 adds a Russian one after that.
+                trimmed == "ru: {" -> table = if ("hostMessages" in tables) "host-ru" else "ru"
                 trimmed.startsWith("var hostMessages") -> tables["hostMessages"] = mutableMapOf()
                 else -> entry.find(line)?.let { match ->
                     tables.getOrPut(table) { mutableMapOf() }[match.groupValues[1]] = match.groupValues[2]
@@ -181,7 +183,7 @@ class InterfaceLanguageTest {
             }
         }
         val en = tables.getValue("en")
-        listOf("zh-CN" to "host", "ja" to "host-ja").associate { (language, host) ->
+        listOf("zh-CN" to "host", "ja" to "host-ja", "ru" to "host-ru").filter { it.first in tables }.associate { (language, host) ->
             val table = tables.getValue(language)
             assertTrue("reader.js has the desktop's $language table", en.size > 100 && table.size > 100)
             val result = mutableMapOf<String, String>()
