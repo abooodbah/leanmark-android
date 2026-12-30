@@ -22,7 +22,9 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Serves test documents through pipes, as many real providers do, so the app
  * cannot rely on seeking or on a file path. Names ending in "-nosize" report no
- * size, like providers that stream from the network or an archive.
+ * size, like providers that stream from the network or an archive. Names
+ * ending in "-strict" refuse a query with a column they do not have, as some
+ * providers do.
  *
  * <p>Written in Java on purpose: Android runs this provider in the test
  * package's own process, where the Kotlin standard library is missing because
@@ -50,6 +52,7 @@ public final class FixtureProvider extends ContentProvider {
     public static final long HUGE_BYTES = 40L * 1024 * 1024;
 
     private static final ConcurrentHashMap<String, Long> WRITTEN = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<String, Integer> QUERIES = new ConcurrentHashMap<>();
 
     public static Uri uri(String name) {
         return Uri.parse("content://" + AUTHORITY + "/" + name);
@@ -73,19 +76,23 @@ public final class FixtureProvider extends ContentProvider {
     @Override
     public Cursor query(Uri uri, String[] projection, String selection, String[] selectionArgs, String sortOrder) {
         String name = name(uri);
+        QUERIES.merge(name, 1, Integer::sum);
         String[] columns = projection != null
             ? projection
             : new String[] {OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE};
         Object[] row = new Object[columns.length];
         for (int i = 0; i < columns.length; i++) {
             if (OpenableColumns.DISPLAY_NAME.equals(columns[i])) {
-                row[i] = name.replace("-nosize", "");
+                // "-edited" and "-other" are other contents under the same name.
+                row[i] = name.replace("-nosize", "").replace("-strict", "").replace("-edited", "").replace("-other", "");
             } else if (OpenableColumns.SIZE.equals(columns[i])) {
                 try {
                     row[i] = name.contains("-nosize") ? null : sizeOf(name);
                 } catch (IOException e) {
                     throw new IllegalArgumentException(name, e);
                 }
+            } else if (name.contains("-strict")) {
+                throw new IllegalArgumentException("Invalid column " + columns[i]);
             }
         }
         MatrixCursor cursor = new MatrixCursor(columns);
@@ -121,9 +128,18 @@ public final class FixtureProvider extends ContentProvider {
         return pipe[0];
     }
 
-    /** "written": how many bytes the last stream of arg delivered, or -1 while it runs. */
+    /**
+     * "written": how many bytes the last stream of arg delivered, or -1 while
+     * it runs. "queries": how often arg was queried since the last such call.
+     */
     @Override
     public Bundle call(String method, String arg, Bundle extras) {
+        if ("queries".equals(method) && arg != null) {
+            Integer count = QUERIES.remove(arg);
+            Bundle queries = new Bundle();
+            queries.putInt("count", count == null ? 0 : count);
+            return queries;
+        }
         if (!"written".equals(method) || arg == null) return null;
         Bundle result = new Bundle();
         Long bytes = WRITTEN.get(arg);
@@ -144,7 +160,7 @@ public final class FixtureProvider extends ContentProvider {
     }
 
     private void write(String name, Sink out) throws IOException {
-        String base = name.replace("-nosize", "");
+        String base = name.replace("-nosize", "").replace("-strict", "");
         switch (base) {
             case "simple.md":
             case "showcase.md":
@@ -157,6 +173,24 @@ public final class FixtureProvider extends ContentProvider {
             case "code.md":
                 out.write(asset("fixtures/" + base));
                 break;
+            case "long-outline-edited.md": {
+                // The same file after an edit: a new section above, and more
+                // text at the end. The first line is the same.
+                String text = new String(asset("fixtures/long-outline.md"), StandardCharsets.UTF_8);
+                int first = text.indexOf('\n') + 1;
+                StringBuilder edited = new StringBuilder(text.substring(0, first));
+                edited.append("\n## Added at the top\n\n");
+                for (int i = 1; i <= 12; i++) edited.append("A new paragraph above, number ").append(i).append(".\n\n");
+                edited.append(text.substring(first)).append("\n\n## Added at the end\n\nMore text.\n");
+                out.write(edited.toString().getBytes(StandardCharsets.UTF_8));
+                break;
+            }
+            case "long-outline-other.md": {
+                // Another document that happens to have the same file name.
+                String text = new String(asset("fixtures/long-outline.md"), StandardCharsets.UTF_8);
+                out.write(("# Another document\n" + text.substring(text.indexOf('\n') + 1)).getBytes(StandardCharsets.UTF_8));
+                break;
+            }
             case "math-long.md":
                 // The desktop's math fixture again and again: a document long
                 // enough to scroll, with hundreds of formulas.
@@ -192,6 +226,19 @@ public final class FixtureProvider extends ContentProvider {
                 out.write(new String(asset("fixtures/showcase.md"), StandardCharsets.UTF_8)
                     .getBytes(Charset.forName("windows-1252")));
                 break;
+            case "large-diagram.md": {
+                // The same file with its first diagram moved up to the first
+                // screen, where a reader can see when it is drawn.
+                java.io.ByteArrayOutputStream large = new java.io.ByteArrayOutputStream();
+                repeatReal(LARGE_BYTES, large::write);
+                String text = new String(large.toByteArray(), StandardCharsets.UTF_8).replace("\r\n", "\n");
+                int from = text.indexOf("```mermaid\n");
+                int to = text.indexOf("\n```", from + 10) + 5;
+                out.write(("# A diagram first\n\n" + text.substring(from, to) + "\n" + text.substring(0, from)
+                    + text.substring(to)).getBytes(StandardCharsets.UTF_8));
+                break;
+            }
+            case "large-top.md": // The same file under a name no place is kept for.
             case "large.md":
                 repeatReal(LARGE_BYTES, out);
                 break;

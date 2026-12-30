@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The app's own text. English is the fallback: values-zh-rCN and
-     values-ja translate only the strings the desktop app translates, with
+<!-- The app's own text. English is the fallback: values-zh-rCN,
+     values-ja and values-ru translate only the strings the desktop app translates, with
      the desktop's words, and InterfaceLanguageTest lists the rest. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="app_name" translatable="false">LeanMark</string>
@@ -16,6 +16,7 @@
     <string name="changed_copy_again">The file changed since LeanMark opened it, so it was reloaded. Copy again to get the current text.</string>
     <string name="section_too_large">That section is too large to copy.</string>
     <string name="copy_failed">LeanMark could not copy to the clipboard.</string>
+    <string name="places_not_cleared">LeanMark could not remove the reading positions.</string>
     <string name="link_scheme_blocked">That link scheme is blocked for safety.</string>
     <string name="link_other_files">LeanMark can\'t follow links to other files on Android. Open that file from your file manager.</string>
 

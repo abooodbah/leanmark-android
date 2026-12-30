@@ -14,7 +14,7 @@ import kotlin.math.roundToInt
  * in one row, with nothing to scroll sideways, and the theme dot shown. The
  * desktop CSS hides some controls below 760 px but still let the row grow
  * past a phone's width, so the Open button was cut at the right edge.
- * In Chinese and in Japanese, at 320 dp, the toolbar, the start page, a
+ * In Chinese, Japanese and Russian, at 320 dp, the toolbar, the start page, a
  * document and the settings sheet show all their text, nothing cut off.
  */
 @RunWith(AndroidJUnit4::class)
@@ -53,16 +53,25 @@ class PhoneLayoutTest {
     fun aDocumentFitsASmallPhoneInJapanese() = documentFits("ja")
 
     @Test
+    fun aDocumentFitsASmallPhoneInRussian() = documentFits("ru")
+
+    @Test
     fun theStartPageFitsASmallPhoneInChinese() = startPageFits("zh-CN")
 
     @Test
     fun theStartPageFitsASmallPhoneInJapanese() = startPageFits("ja")
 
     @Test
+    fun theStartPageFitsASmallPhoneInRussian() = startPageFits("ru")
+
+    @Test
     fun theSettingsSheetFitsASmallPhoneInChinese() = sheetFits("zh-CN")
 
     @Test
     fun theSettingsSheetFitsASmallPhoneInJapanese() = sheetFits("ja")
+
+    @Test
+    fun theSettingsSheetFitsASmallPhoneInRussian() = sheetFits("ru")
 
     private fun inLanguage(language: String, open: () -> ActivityScenario<MainActivity>, check: (ActivityScenario<MainActivity>) -> Unit) {
         Reader.context.getSharedPreferences("reader", 0).edit().putString("language", language).commit()

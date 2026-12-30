@@ -1,6 +1,7 @@
 package io.github.abooodbah.leanmark
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -45,6 +46,17 @@ class ReaderCommandTest {
         assertEquals("narrow", ReaderCommand.widthName(null))
         assertEquals("wide", ReaderCommand.widthName("wide"))
         assertEquals("narrow", ReaderCommand.widthName("wide "))
+    }
+
+    @Test
+    fun thePageReportsReadingPositions() {
+        val key = "0123456789abcdef"
+        assertNotNull(ReaderCommand.parse("place|$key|v1;89abcdef;0;3;0;250;01234567;12"))
+        // Empty at the top of the document, which forgets it.
+        assertNotNull(ReaderCommand.parse("place|$key|"))
+        assertNotNull(ReaderCommand.parse("places-clear"))
+        assertNull(ReaderCommand.parse("place|"))
+        assertNull(ReaderCommand.parse("place|" + "x".repeat(400)))
     }
 
     @Test

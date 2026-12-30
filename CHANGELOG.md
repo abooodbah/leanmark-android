@@ -4,6 +4,34 @@ All notable changes to LeanMark for Android. The project follows semantic
 versioning. The release notes for each version are in `docs/releases/`
 (from 0.2.0) and, shorter, in `fastlane/metadata/android/en-US/changelogs/`.
 
+## Unreleased
+
+The reader page and the Markdown core from the desktop's next version.
+
+### Added
+
+- A file opens where you stopped reading it, also after it was edited, in
+  another text size, or when another app shares it. Only hashes and numbers
+  are saved, on the phone, for the last 1,000 files. "Forget all reading
+  positions" in the settings sheet removes them. The rules are in
+  `docs/reading-positions.md`.
+- Russian interface, from desktop 0.13.0. The app shows it when the phone's
+  language is Russian, and the Language choice lists Русский. The app's own
+  messages are Russian where the desktop has them and English otherwise.
+  On a screen up to 420 dp wide the Copy button shows an icon in Russian.
+
+### Changed
+
+- From desktop 0.13.1: Find is faster in long documents, and documents with
+  thousands of footnotes open faster and use less memory.
+- The diagrams of a long document are on the screen sooner. A diagram is
+  measured apart from the document, so the document is not laid out again
+  for each label.
+- Long documents use less memory. The colours of search matches are set only
+  on the elements that hold a match.
+- Opening a file asks the app that shares it once for its name, size and
+  time, not four times.
+
 ## [0.4.0] - 2026-12-15
 
 The reader page and the Markdown core from desktop LeanMark 0.12.0.

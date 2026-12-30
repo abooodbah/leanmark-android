@@ -37,6 +37,15 @@ class JsonAndMessagesTest {
         assertEquals("<h1>T\u2028 café 🚀</h1>", message.getString("html"))
     }
 
+    @Test
+    fun theDocumentMessageCarriesTheReadingPosition() {
+        val fields = "\"hasMermaid\":false,\"html\":\"\"".toByteArray(Charsets.UTF_8)
+        val remembered = ReadingPlaces.Remembered("0123456789abcdef", "v1;0;0;3;0;250;0;3")
+        val message = JSONObject(HostMessages.document("dark", "a.md", "content://x/1", 42, fields, remembered))
+        assertEquals("0123456789abcdef", message.getString("placeKey"))
+        assertEquals("v1;0;0;3;0;250;0;3", message.getString("place"))
+    }
+
     /**
      * Bytes this thread has allocated, from the JVM that runs the tests. The
      * management classes are not in android.jar, so they are reached by name.
@@ -86,6 +95,9 @@ class JsonAndMessagesTest {
         assertTrue(host.getBoolean("copySource"))
         // The app writes the clipboard for code blocks too (desktop 0.12.0).
         assertTrue(host.optBoolean("copyText"))
+        // The app keeps reading positions, so the page saves them and the
+        // settings sheet can forget them.
+        assertTrue(host.optBoolean("places"))
         assertFalse(host.getBoolean("tabs"))
         assertEquals(125, host.getInt("zoom"))
         assertEquals("wide", host.getString("width"))

@@ -114,6 +114,10 @@
     }
     if (data && data.type === "android-back") {
       goBack();
+    } else if (data && data.type === "android-save-place") {
+      // The app is left. reader.js saves the place when the page goes, but
+      // the WebView of a paused app stays, so it hears about it from here.
+      window.dispatchEvent(new Event("pagehide"));
     } else if (data && data.type === "android-viewer-zoom") {
       // A pinch while a figure is expanded zooms the figure, as + and - do.
       pressKey(data.direction > 0 ? "+" : "-");
@@ -334,12 +338,34 @@
     " .settings-panel fieldset.settings-group { display: flex; flex-wrap: wrap; gap: 0 20px; }" +
     " .settings-panel .settings-group legend { width: 100%; }" +
     " .settings-panel .settings-choice { min-height: 44px; }" +
+    " .settings-panel #clearPlaces { min-height: 44px; }" +
     " :root[data-settings-open] .content-grid," +
     " :root[data-settings-open] .state-content { margin-right: 0; }" +
     "}" +
     "@media (max-width: 360px) {" +
     " .topbar { padding-right: 8px; padding-left: 8px; }" +
     " .toolbar .button { padding-right: 8px; padding-left: 8px; }" +
+    "}" +
+    // The Russian buttons are wider than the Japanese ones. Up to 420 px
+    // Copy shows the icon of the copy button on code blocks, and its tick
+    // once copied. The word stays in the button for screen readers.
+    "@media (max-width: 420px) {" +
+    " :lang(ru) .toolbar #copyButton { position: relative; width: 40px; padding: 0; font-size: 0; }" +
+    " :lang(ru) #copyButton::before, :lang(ru) #copyButton::after { position: absolute;" +
+    "  width: 10px; height: 12px; box-sizing: border-box; border: 1.5px solid currentColor;" +
+    "  border-radius: 2px; content: ''; }" +
+    " :lang(ru) #copyButton::before { top: calc(50% - 4px); left: calc(50% - 7px); }" +
+    " :lang(ru) #copyButton::after { top: calc(50% - 7px); left: calc(50% - 3px);" +
+    "  background: var(--surface); }" +
+    " :lang(ru) #copyButton[data-copied]::before { display: none; }" +
+    " :lang(ru) #copyButton[data-copied]::after { width: 7px; height: 13px;" +
+    "  border-width: 0 2px 2px 0; border-radius: 0; background: transparent;" +
+    "  transform: rotate(45deg); }" +
+    "}" +
+    // These leave the find field its 96 px at 320 px.
+    "@media (max-width: 360px) {" +
+    " :lang(ru) .toolbar { gap: 3px; }" +
+    " :lang(ru) .toolbar #copyButton { width: 36px; }" +
     "}";
   document.head.appendChild(phoneStyle);
 

@@ -1,0 +1,23 @@
+[
+  {"name": "Read a saved ru as System", "suite": "jvm",
+   "file": "app/src/main/kotlin/io/github/abooodbah/leanmark/InterfaceLanguage.kt",
+   "old": "val SETTINGS = listOf(\"system\", \"en\", \"zh-CN\", \"ja\", \"ru\")", "new": "val SETTINGS = listOf(\"system\", \"en\", \"zh-CN\", \"ja\")"},
+  {"name": "Open the page in English for Russian", "suite": "jvm",
+   "file": "app/src/main/kotlin/io/github/abooodbah/leanmark/InterfaceLanguage.kt",
+   "old": "val LANGUAGES = listOf(\"en\", \"zh-CN\", \"ja\", \"ru\")", "new": "val LANGUAGES = listOf(\"en\", \"zh-CN\", \"ja\")"},
+  {"name": "Change a word of the desktop's Russian", "suite": "jvm",
+   "file": "app/src/main/res/values-ru/strings.xml",
+   "old": "Откройте документ, прежде чем копировать.", "new": "Откройте файл, прежде чем копировать."},
+  {"name": "Leave out a string the desktop translates into Russian", "suite": "jvm",
+   "file": "app/src/main/res/values-ru/strings.xml",
+   "old": "    <string name=\"copy_failed\">LeanMark не смог скопировать в буфер обмена.</string>\n", "new": ""},
+  {"name": "Name English as the Russian resources' language", "suite": "jvm",
+   "file": "app/src/main/res/values-ru/language.xml",
+   "old": ">ru<", "new": ">en<"},
+  {"name": "Read a saved ru as System (device)", "suite": "device", "tests": ["RussianTest"],
+   "file": "app/src/main/kotlin/io/github/abooodbah/leanmark/InterfaceLanguage.kt",
+   "old": "val SETTINGS = listOf(\"system\", \"en\", \"zh-CN\", \"ja\", \"ru\")", "new": "val SETTINGS = listOf(\"system\", \"en\", \"zh-CN\", \"ja\")"},
+  {"name": "Name English as the Russian resources' language (device)", "suite": "device", "tests": ["RussianTest", "LanguageTest"],
+   "file": "app/src/main/res/values-ru/language.xml",
+   "old": ">ru<", "new": ">en<"}
+]

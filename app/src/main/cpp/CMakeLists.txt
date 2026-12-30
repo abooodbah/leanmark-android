@@ -6,6 +6,7 @@ project(leanmark C CXX)
 add_library(leanmark SHARED
     leanmark_jni.cpp
     core/MarkdownCore.cpp
+    core/Places.cpp
     md4c/md4c.c
     md4c/md4c-html.c
     md4c/entity.c)

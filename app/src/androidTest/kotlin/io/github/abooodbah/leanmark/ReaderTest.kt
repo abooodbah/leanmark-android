@@ -114,6 +114,21 @@ class ReaderTest {
     }
 
     @Test
+    fun openingAFileAsksItsProviderOnce() {
+        Reader.queries("simple.md")
+        Reader.open("simple.md").use { scenario -> Reader.waitForDocument(scenario) }
+        assertEquals(1, Reader.queries("simple.md"))
+    }
+
+    @Test
+    fun aProviderThatRefusesAColumnStillGivesTheName() {
+        Reader.open("simple.md-strict").use { scenario ->
+            Reader.waitForDocument(scenario)
+            assertEquals("simple.md", Reader.js(scenario, "document.getElementById('fileName').textContent"))
+        }
+    }
+
+    @Test
     fun aStreamOverTheLimitIsRefusedWhileReading() {
         Reader.open("huge.md-nosize").use { scenario ->
             Reader.waitForError(scenario)

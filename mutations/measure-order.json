@@ -52,7 +52,7 @@
     "suite": "script",
     "script": "scripts/test-measure.sh",
     "file": "scripts/measure.sh",
-    "old": "ROUNDS=${ROUNDS:-6}\nSTARTS_PER_ROUND",
+    "old": "ROUNDS=${ROUNDS:-10}\nSTARTS_PER_ROUND",
     "new": "ROUNDS=${ROUNDS:-5}\nSTARTS_PER_ROUND"
   },
   {
@@ -60,7 +60,7 @@
     "suite": "script",
     "script": "scripts/test-measure.sh",
     "file": "scripts/measure.sh",
-    "old": "LARGE_ROUNDS=${LARGE_ROUNDS:-6}",
+    "old": "LARGE_ROUNDS=${LARGE_ROUNDS:-12}",
     "new": "LARGE_ROUNDS=${LARGE_ROUNDS:-3}"
   }
 ]

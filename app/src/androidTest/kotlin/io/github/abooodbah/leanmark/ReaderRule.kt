@@ -8,6 +8,7 @@ import android.view.MotionEvent
 import android.webkit.WebView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
+import java.io.File
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import org.json.JSONObject
@@ -19,11 +20,21 @@ object Reader {
     val instrumentation = InstrumentationRegistry.getInstrumentation()!!
     val context = instrumentation.targetContext!!
 
-    fun viewIntent(uri: Uri, type: String = "text/markdown"): Intent =
-        Intent(Intent.ACTION_VIEW)
+    /** The remembered reading positions. */
+    val places = File(context.noBackupFilesDir, "places.txt")
+
+    /**
+     * Opens [uri] as a file manager does. The remembered reading positions go
+     * first, so a test starts at the top whatever ran before it; tests of the
+     * positions themselves pass [keepPlaces].
+     */
+    fun viewIntent(uri: Uri, type: String = "text/markdown", keepPlaces: Boolean = false): Intent {
+        if (!keepPlaces) places.deleteRecursively()
+        return Intent(Intent.ACTION_VIEW)
             .setDataAndType(uri, type)
             .setClass(context, MainActivity::class.java)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
 
     fun open(name: String, type: String = "text/markdown"): ActivityScenario<MainActivity> =
         ActivityScenario.launch(viewIntent(FixtureProvider.uri(name), type))
@@ -180,6 +191,10 @@ object Reader {
         send(MotionEvent.ACTION_UP, end + 10, toSpan, 1)
         instrumentation.waitForIdleSync()
     }
+
+    /** How often the fixture provider was queried for [name] since the last call. */
+    fun queries(name: String): Int =
+        context.contentResolver.call(FixtureProvider.uri(name), "queries", name, null)!!.getInt("count")
 
     /** Bytes the fixture provider delivered for its last stream of [name]. */
     fun written(name: String): Long {

@@ -23,9 +23,12 @@ Why "no" is accurate:
 - The file a user opens is read in memory to show it and is not stored or
   sent anywhere. While Android keeps the screen's saved state, that state
   holds the open file's content:// address, so the file can be shown again
-  after a restart of the app process. The app saves only the chosen theme
-  and zoom level, on the device, and turns off Android backup
-  (`android:allowBackup="false"`).
+  after a restart of the app process. The app saves the chosen theme, text
+  width, zoom level and language, and where the reader stopped in the last
+  1,000 files. A file is recorded as a hash of its name and first line, and
+  the place as numbers and hashes; no name and no text is saved. All of it
+  stays on the device, which Play's form does not count as collected, and
+  the app turns off Android backup (`android:allowBackup="false"`).
 
-Data deletion: nothing to delete. Uninstalling removes the two saved
-settings.
+Data deletion: "Forget all reading positions" in the settings sheet removes
+the reading positions. Uninstalling removes them and the settings.

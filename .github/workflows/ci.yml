@@ -5,6 +5,25 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      measure_base:
+        description: A commit or branch to measure this branch against. Runs only the budgets job.
+        default: ""
+      measure_rounds:
+        description: Rounds of three cold starts with simple.md in the budgets job, an even number.
+        default: "10"
+      on_screen_base:
+        description: A commit or branch to compare this branch with by what is on the screen. Runs only that job.
+        default: ""
+      on_screen_rounds:
+        description: Rounds in that job, a multiple of four.
+        default: "16"
+      on_screen_files:
+        description: Which of simple, large and diagram that job opens.
+        default: "simple large diagram"
+      positions_before:
+        description: A commit or branch to capture the reading positions of, before and after. Runs only that job.
+        default: ""
 
 permissions:
   contents: read
@@ -12,12 +31,13 @@ permissions:
 # Each commit gets its own run, so a commit that only adds failing tests keeps
 # its red result next to the fix that follows it.
 concurrency:
-  group: ci-${{ github.sha }}
+  group: ci-${{ github.sha }}-${{ inputs.measure_base }}-${{ inputs.positions_before }}-${{ inputs.on_screen_base }}
   cancel-in-progress: false
 
 jobs:
   build:
     name: Lint, unit tests, release build
+    if: ${{ !inputs.measure_base && !inputs.positions_before && !inputs.on_screen_base }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -119,19 +139,23 @@ jobs:
             echo '```'
           } | tee arm64.md >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Check the Chinese and Japanese strings reach a phone set to English
-        # The Language choice can show Chinese or Japanese on such a phone,
+      - name: Check the Chinese, Japanese and Russian strings reach a phone set to English
+        # The Language choice can show each of them on such a phone,
         # so the bundle keeps every language in the base APK (bundle.language
         # in app/build.gradle.kts) instead of splits Play installs by language.
         run: |
           aapt2="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/aapt2"
-          "$aapt2" dump resources arm64/base-master.apk | grep -A4 'string/open_before_copying' | tee languages.txt
+          "$aapt2" dump resources arm64/base-master.apk | grep -A5 'string/open_before_copying' | tee languages.txt
           if ! grep -q 'zh-rCN' languages.txt; then
             echo "::error::An English arm64 phone gets no Simplified Chinese strings from the bundle."
             exit 1
           fi
           if ! grep -qE '^ *\(ja\)' languages.txt; then
             echo "::error::An English arm64 phone gets no Japanese strings from the bundle."
+            exit 1
+          fi
+          if ! grep -qE '^ *\(ru\)' languages.txt; then
+            echo "::error::An English arm64 phone gets no Russian strings from the bundle."
             exit 1
           fi
 
@@ -173,6 +197,7 @@ jobs:
 
   store-graphics:
     name: Google Play graphics
+    if: ${{ !inputs.measure_base && !inputs.positions_before && !inputs.on_screen_base }}
     # The icon, feature graphic and screenshots in store/ against Play's rules.
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -188,6 +213,7 @@ jobs:
 
   emulator:
     name: Emulator tests (${{ matrix.label }})
+    if: ${{ !inputs.measure_base && !inputs.positions_before && !inputs.on_screen_base }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
@@ -282,10 +308,11 @@ jobs:
 
   measure:
     name: Budgets on the emulator (API 34)
-    # Compares this branch with the branch it merges into, on one emulator.
-    if: github.event_name == 'pull_request'
+    # Compares this branch with the branch it merges into, on one emulator, or
+    # with the commit given when the workflow is started by hand.
+    if: github.event_name == 'pull_request' || inputs.measure_base
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - name: Check out source
         uses: actions/checkout@v7
@@ -330,8 +357,10 @@ jobs:
           cp baseline/build/outputs/apk/release/baseline-release.apk measure/empty.apk
 
       - name: Build the base branch
+        env:
+          BASE: ${{ inputs.measure_base || github.base_ref }}
         run: |
-          git worktree add ../base "origin/${{ github.base_ref }}"
+          git worktree add --detach ../base "$(git rev-parse --verify --quiet "origin/$BASE" || git rev-parse --verify "$BASE")"
           if (cd ../base && ./gradlew --no-daemon -PdebugSignRelease assembleRelease); then
             cp ../base/app/build/outputs/apk/release/app-release.apk measure/base.apk
           else
@@ -339,6 +368,8 @@ jobs:
           fi
 
       - name: Measure
+        env:
+          ROUNDS: ${{ inputs.measure_rounds || '10' }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -358,6 +389,91 @@ jobs:
         run: |
           echo "Emulator: API 34 AOSP image, x86_64, pixel_6 profile, 4 cores, SwiftShader graphics." | tee -a "$GITHUB_STEP_SUMMARY"
           cat measure/results.md | tee -a "$GITHUB_STEP_SUMMARY" || true
+
+  on-screen:
+    name: On the screen of the emulator (API 34)
+    # Started by hand with on_screen_base: when a document is on the screen,
+    # from screen captures. The app can report a page as drawn while the
+    # emulator's software GPU still has it to paint.
+    if: inputs.on_screen_base
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Install JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Free disk space for the emulator
+        # The emulator image, the AVD and the NDK do not fit next to every
+        # preinstalled toolchain on the runner's disk.
+        run: |
+          df -h /
+          ls "$ANDROID_HOME/ndk" || true
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift \
+            /usr/local/share/boost /opt/hostedtoolcache/CodeQL /usr/local/lib/node_modules
+          for ndk in "$ANDROID_HOME"/ndk/*; do
+            [ "$(basename "$ndk")" = "28.2.13676358" ] || sudo rm -rf "$ndk"
+          done
+          df -h /
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Test the measuring scripts
+        run: |
+          python3 -m venv measure-python
+          measure-python/bin/pip install --quiet numpy pillow
+          echo "$PWD/measure-python/bin" >> "$GITHUB_PATH"
+          PATH="$PWD/measure-python/bin:$PATH" bash scripts/test-on-screen.sh
+
+      - name: Build both builds and the test file provider
+        env:
+          BASE: ${{ inputs.on_screen_base }}
+        run: |
+          ./gradlew --no-daemon -PdebugSignRelease :app:assembleRelease :app:assembleDebugAndroidTest
+          mkdir -p measure
+          cp app/build/outputs/apk/release/app-release.apk measure/branch.apk
+          cp app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk measure/fixtures.apk
+          git worktree add --detach ../base "$(git rev-parse --verify --quiet "origin/$BASE" || git rev-parse --verify "$BASE")"
+          (cd ../base && ./gradlew --no-daemon -PdebugSignRelease assembleRelease)
+          cp ../base/app/build/outputs/apk/release/app-release.apk measure/base.apk
+
+      - name: Measure
+        env:
+          ROUNDS: ${{ inputs.on_screen_rounds || '16' }}
+          FILES: ${{ inputs.on_screen_files }}
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
+          script: |
+            adb install -r measure/fixtures.apk
+            bash -c 'set -o pipefail; scripts/measure-on-screen.sh measure/base.apk measure/branch.apk measure/on-screen | tee measure/on-screen.md'
+
+      - name: Summary
+        if: always()
+        run: |
+          echo "Emulator: API 34 AOSP image, x86_64, pixel_6 profile, 4 cores, SwiftShader graphics." | tee -a "$GITHUB_STEP_SUMMARY"
+          cat measure/on-screen.md | tee -a "$GITHUB_STEP_SUMMARY" || true
+          for sheet in measure/on-screen/*.b64; do echo "SHEET $(basename "$sheet" .b64)"; fold -w 4000 "$sheet"; echo; echo END; done
 
   screenshots:
     name: Store screenshots (${{ matrix.theme }})
@@ -450,4 +566,79 @@ jobs:
                 -f "output[summary]=sha256 $sum" \
                 -F "output[text]=@$part"
             done
+          done
+
+  positions:
+    name: Reading positions, before and after
+    # Started by hand with positions_before: a file left and opened again, and
+    # the settings sheet, in light and dark. The images are printed as base64
+    # because artifacts cannot be fetched from where the maintainer reviews.
+    if: inputs.positions_before
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Install JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Free disk space for the emulator
+        # The emulator image, the AVD and the NDK do not fit next to every
+        # preinstalled toolchain on the runner's disk.
+        run: |
+          df -h /
+          ls "$ANDROID_HOME/ndk" || true
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift \
+            /usr/local/share/boost /opt/hostedtoolcache/CodeQL /usr/local/lib/node_modules
+          for ndk in "$ANDROID_HOME"/ndk/*; do
+            [ "$(basename "$ndk")" = "28.2.13676358" ] || sudo rm -rf "$ndk"
+          done
+          df -h /
+
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Build both apps and the test file provider
+        env:
+          BASE: ${{ inputs.positions_before }}
+        run: |
+          ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
+          mkdir -p positions
+          cp app/build/outputs/apk/debug/app-debug.apk positions/after.apk
+          cp app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk positions/fixtures.apk
+          git worktree add --detach ../before "$(git rev-parse --verify --quiet "origin/$BASE" || git rev-parse --verify "$BASE")"
+          (cd ../before && ./gradlew --no-daemon :app:assembleDebug)
+          cp ../before/app/build/outputs/apk/debug/app-debug.apk positions/before.apk
+
+      - name: Capture
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: pixel_2
+          cores: 4
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
+          script: scripts/positions-screenshots.sh positions
+
+      - name: Print the images as base64
+        run: |
+          for shot in positions/*.png; do
+            echo "BEGIN $(basename "$shot") $(sha256sum "$shot" | cut -d' ' -f1)"
+            base64 -w 4000 "$shot"
+            echo "END"
           done

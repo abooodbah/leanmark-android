@@ -255,6 +255,11 @@ Updated with every merge. The next session starts here.
 
 ## In progress
 
+- Reading positions, Russian and the open-time work, on the desktop's next
+  version. The reader page and the core are pinned to a commit of the
+  desktop branch (`third_party/reader-assets.sha256`). After the desktop
+  release, run `scripts/update-reader-assets.sh` from its tag.
+
 - The v0.4.0 tag, the release and its files, and the Play bundle run.
   Version 0.4.0 is merged (PR #49, ec44765) but not tagged: this session
   could not create the tag. `git push origin v0.4.0` failed with "error:
@@ -567,7 +572,7 @@ need a phone to verify, so they are not clear wins.
 - The tablet emulator job runs only `WideLayoutTest`; the other tests
   assume a phone. On that tablet Android 14 letterboxes the app when it
   asks for portrait, so the test's portrait page is 463 px wide.
-- The Chinese and Japanese text has not been reviewed by a native
+- The Chinese, Japanese and Russian text has not been reviewed by a native
   speaker, as on the desktop, which checked its Japanese by
   back-translation. Traditional Chinese keeps English. The twelve app
   strings listed under Done stay English in a Chinese or Japanese
@@ -649,6 +654,61 @@ need a phone to verify, so they are not clear wins.
   the page's own render step for large.md at 5,066 and 4,967 ms.
 
 ## Measured numbers
+
+After 0.4.0, with reading positions and Russian, against main (c517a4d) on
+an API 34 emulator (WebView 113, SwiftShader, no GPU).
+
+What is on the screen, from screen captures about every 210 ms
+(`scripts/measure-on-screen.sh`), in ms from the start command. 16 rounds,
+each entry four times in each position. "Main again" is the same build once
+more, so its distance from "Main" is noise. Medians with the lowest and
+highest:
+
+| On the screen | Main | Main again | Branch |
+| --- | ---: | ---: | ---: |
+| simple.md, first text | 2,635 (2,340 to 3,040) | 2,860 (2,280 to 3,140) | 2,770 (2,380 to 3,020) |
+| simple.md, nothing changes any more | 2,725 (2,340 to 3,210) | 2,860 (2,280 to 3,140) | 2,805 (2,380 to 3,110) |
+| large.md at its top, first text | 5,220 (4,310 to 5,900) | 5,360 (4,190 to 6,060) | 5,350 (4,240 to 5,770) |
+| large.md at its top, nothing changes any more | 5,425 (4,310 to 5,910) | 5,360 (4,310 to 6,060) | 5,350 (4,240 to 5,770) |
+| large.md with a diagram on the first screen, diagram there and nothing changes any more | 10,890 (10,110 to 11,500) | 10,620 (9,890 to 11,180) | 9,535 (9,020 to 10,460) |
+
+Runs 52773052493 (simple.md and large.md) and 52780416664 (the diagram, where
+the branch was timed twice: 9,535 and 9,540 ms).
+
+- Diagrams are on the screen 11.2% sooner in a large document: 10,740 to
+  9,540 ms with both entries of each build taken together. The branch was
+  sooner in all 16 rounds.
+- The first text is not on the screen sooner, in either file.
+- Opened at a remembered place, large.md shows its text after 4,720 ms (3,610
+  to 5,210). That is another passage than main's top of the file, so it says
+  what a reader gets and not that the code is faster. The passage stays where
+  it is; it moves by about a pixel, and the scroll bar with it, when the
+  diagrams above it are done (9,695 ms).
+- In both builds the first text of large.md comes about a second later when
+  the start page was not painted before it, which was so in more than half of
+  the starts. The first frame of a process seems to be slow on this emulator.
+
+What the app reports itself (`scripts/measure.sh`, run 52749226359). The
+branch opened large.md at a remembered place and main at the top:
+
+| Measure | Main | Branch |
+| --- | ---: | ---: |
+| simple.md drawn after a cold start (ms, 90 starts) | 1,047 (876 to 1,931) | 1,064 (879 to 1,915) |
+| large.md drawn after a cold start (ms, 12 starts) | 2,885 (2,197 to 3,311) | 2,390 (2,021 to 3,009) |
+| large.md complete, diagrams drawn (ms, 12 starts) | 5,999 (5,739 to 6,532) | 5,326 (5,231 to 5,722) |
+| Total PSS after large.md, app and renderer (KB) | 406,015 | 355,335 |
+| Release APK, all ABIs (bytes) | 2,687,638 | 2,726,282 |
+
+The screen does not confirm the 17% in the second row: WebView calls a page
+drawn before the emulator has painted it, and the two builds showed different
+places. It does confirm the third row. Memory is 12.5% less.
+
+Tried and dropped: loading the WebView's code on a thread of its own when the
+process starts. simple.md took 1,092 ms without it and 1,121 ms with it (run
+52737922363).
+
+Opening a file asks its provider once, for name, size and time together. It
+was four queries before.
 
 0.4.0 against v0.3.0, from the budgets job on an API 34 emulator
 (pixel_6 profile, SwiftShader, no GPU), release builds measured in turns
