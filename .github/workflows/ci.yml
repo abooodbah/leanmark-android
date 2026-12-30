@@ -18,6 +18,9 @@ on:
       on_screen_rounds:
         description: Rounds in that job, a multiple of four.
         default: "16"
+      on_screen_files:
+        description: Which of simple, large and diagram that job opens.
+        default: "simple large diagram"
       diagnose:
         description: Commits whose debug builds the on-screen job compares instead, separated by spaces.
         default: ""
@@ -470,6 +473,7 @@ jobs:
       - name: Measure
         env:
           ROUNDS: ${{ inputs.on_screen_rounds || '16' }}
+          FILES: ${{ inputs.on_screen_files }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34

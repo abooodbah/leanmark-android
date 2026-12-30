@@ -43,7 +43,7 @@ save("text", text)
 save("more", text + [(1500, 1600, 50, 60)])
 save("last", text + [(1500, 1600, 50, 300)], bar=99)
 PY
-STUB_DIR=$work PATH="$work/bin:$PATH" ROUNDS=4 \
+STUB_DIR=$work PATH="$work/bin:$PATH" ROUNDS=4 FILES="simple large" \
   bash "$here/measure-on-screen.sh" base.apk branch.apk "$work/out" > "$work/table.md" 2> "$work/log"
 
 failed=0

@@ -226,6 +226,18 @@ public final class FixtureProvider extends ContentProvider {
                 out.write(new String(asset("fixtures/showcase.md"), StandardCharsets.UTF_8)
                     .getBytes(Charset.forName("windows-1252")));
                 break;
+            case "large-diagram.md": {
+                // The same file with its first diagram moved up to the first
+                // screen, where a reader can see when it is drawn.
+                java.io.ByteArrayOutputStream large = new java.io.ByteArrayOutputStream();
+                repeatReal(LARGE_BYTES, large::write);
+                String text = new String(large.toByteArray(), StandardCharsets.UTF_8).replace("\r\n", "\n");
+                int from = text.indexOf("```mermaid\n");
+                int to = text.indexOf("\n```", from + 10) + 5;
+                out.write(("# A diagram first\n\n" + text.substring(from, to) + "\n" + text.substring(0, from)
+                    + text.substring(to)).getBytes(StandardCharsets.UTF_8));
+                break;
+            }
             case "large-top.md": // The same file under a name no place is kept for.
             case "large.md":
                 repeatReal(LARGE_BYTES, out);

@@ -4,7 +4,8 @@
 #
 #   scripts/measure-on-screen.sh BASE_APK BRANCH_APK FOLDER
 #
-# Each round starts simple.md and the large document cold with four entries:
+# Each round starts simple.md, the large document, and the large document with
+# a diagram on its first screen (FILES) cold, with four entries:
 #   base          the base build, large document at its top
 #   base-again    the same build once more; its distance from "base" is noise
 #   branch        the new build, large document at its top
@@ -22,6 +23,7 @@ base=$1 branch=$2 folder=$3
 ROUNDS=${ROUNDS:-16}
 SIMPLE_SECONDS=${SIMPLE_SECONDS:-7}
 LARGE_SECONDS=${LARGE_SECONDS:-14}
+FILES=${FILES:-simple large diagram}
 if (( ROUNDS % 4 )); then echo "ROUNDS must be a multiple of 4." >&2; exit 1; fi
 
 ORDERS=(
@@ -76,9 +78,15 @@ for round in $(seq 1 "$ROUNDS"); do
     adb shell am start-activity -W -n "$PKG/.MainActivity" -a android.intent.action.VIEW \
       -d "$FIXTURES/simple.md" -t text/markdown --grant-read-uri-permission >/dev/null
     sleep 3
-    start "$round" "$entry" simple.md simple.md "$SIMPLE_SECONDS"
     case "$entry" in branch-place) large=large.md ;; *) large=large-top.md ;; esac
-    start "$round" "$entry" large.md "$large" "$LARGE_SECONDS"
+    for file in $FILES; do
+      case "$file" in
+        simple) start "$round" "$entry" simple.md simple.md "$SIMPLE_SECONDS" ;;
+        large) start "$round" "$entry" large.md "$large" "$LARGE_SECONDS" ;;
+        # No place is left in this one, so both branch entries are the same.
+        diagram) start "$round" "$entry" large-diagram.md large-diagram.md "$LARGE_SECONDS" ;;
+      esac
+    done
   done
 done
 python3 "$here/on-screen-times.py" table "$folder/captures.txt"
