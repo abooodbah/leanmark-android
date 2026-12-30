@@ -18,6 +18,7 @@ The reader page and the Markdown core from the desktop's next version.
 - Russian interface, from desktop 0.13.0. The app shows it when the phone's
   language is Russian, and the Language choice lists Русский. The app's own
   messages are Russian where the desktop has them and English otherwise.
+  On a screen up to 420 dp wide the Copy button shows an icon in Russian.
 
 ### Changed
 

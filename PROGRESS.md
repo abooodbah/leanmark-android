@@ -671,10 +671,9 @@ Run 52749226359, medians with the lowest and highest:
 Run 52737043658, 30 starts of simple.md, gave 993 to 1,024 ms, 3,026 to
 2,436 ms and 6,506 to 5,634 ms. The same code on both sides (run
 52724474580) gave 1,122 and 1,172 ms, 2,944 and 2,893 ms, 6,151 and
-6,144 ms. So large documents open faster, and simple.md does not. Its
-difference is smaller than between two runs of the same build, but each run
-leans the same way: the page's script is 33 KB longer (Russian and the
-positions), which costs about 2 ms in Chrome 113 on a computer.
+6,144 ms. So large documents open faster, and simple.md shows no measurable
+change: with the same code on both sides the second build also read slower,
+by 50 ms.
 
 Tried and dropped: loading the WebView's code on a thread of its own when the
 process starts. simple.md took 1,092 ms without it and 1,121 ms with it (run
