@@ -1,0 +1,6 @@
+{
+  "version": "0.5.0",
+  "notes": {
+    "en-US": "A file opens where you stopped reading it, also after an edit, and the settings sheet can forget the saved places. The interface is now also in Russian. A large file with a diagram is on the screen sooner and uses less memory, and Find is faster in long documents. Still no permissions and no network."
+  }
+}
